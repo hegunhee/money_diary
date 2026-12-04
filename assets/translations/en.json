@@ -81,6 +81,8 @@
       "income": "Add income",
       "transfer": "Add transfer"
     },
+    "upcoming_title": "Upcoming recurring",
+    "upcoming_count": "{}",
     "recent_title": "Recent activity",
     "see_all": "See all",
     "empty_title": "No records yet",

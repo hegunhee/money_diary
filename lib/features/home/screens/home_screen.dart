@@ -8,9 +8,11 @@ import 'package:money_diary/features/history/models/ledger_filter.dart';
 import 'package:money_diary/features/home/widgets/monthly_status_card.dart';
 import 'package:money_diary/features/home/widgets/quick_action_row.dart';
 import 'package:money_diary/features/home/widgets/recent_entries_section.dart';
+import 'package:money_diary/features/home/widgets/upcoming_recurring_tile.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
+import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_error_view.dart';
@@ -18,7 +20,7 @@ import 'package:money_diary/shared/widgets/entry_delete_dialog.dart';
 import 'package:money_diary/shared/widgets/month_selector.dart';
 import 'package:money_diary/shared/widgets/project_card.dart';
 
-/// 홈 대시보드 — 이번 달 현황, 진행 중인 프로젝트, 최근 거래
+/// 홈 대시보드 — 이번 달 현황과 남은 정기 거래, 진행 중인 프로젝트, 최근 거래
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -50,6 +52,9 @@ class HomeScreen extends ConsumerWidget {
           final projects = book.projects.where(
             (project) => !project.isArchived,
           );
+          final upcoming = isThisMonth
+              ? upcomingRecurringEntries(book.entries, today)
+              : const <LedgerEntry>[];
           return AppContentWidth(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -70,6 +75,19 @@ class HomeScreen extends ConsumerWidget {
                   dayOfMonth: isThisMonth ? today.day : null,
                   onIncomeTap: () => showHistory(LedgerFilter.income),
                   onExpenseTap: () => showHistory(LedgerFilter.expense),
+                  footer: upcoming.isEmpty
+                      ? null
+                      : UpcomingRecurringTile(
+                          entries: upcoming,
+                          onEntryTap: (upcomingEntry) =>
+                              Navigator.of(context).push(
+                                EntryScreen.route(
+                                  entry: book.entries.firstWhere(
+                                    (entry) => entry.id == upcomingEntry.id,
+                                  ),
+                                ),
+                              ),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 QuickActionRow(
