@@ -81,6 +81,8 @@
       "income": "수입 입력",
       "transfer": "이체 기록"
     },
+    "upcoming_title": "남은 정기 거래",
+    "upcoming_count": "{}건",
     "recent_title": "최근 가계부 내역",
     "see_all": "전체보기",
     "empty_title": "아직 기록이 없어요",

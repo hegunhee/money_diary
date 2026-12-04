@@ -20,6 +20,7 @@ class MonthlyStatusCard extends StatelessWidget {
     required this.onIncomeTap,
     required this.onExpenseTap,
     this.dayOfMonth,
+    this.footer,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class MonthlyStatusCard extends StatelessWidget {
 
   /// 이번 달의 며칠째인지. 이번 달을 보고 있지 않으면 null입니다.
   final int? dayOfMonth;
+
+  /// 모은 돈 아래에 덧붙이는 줄 (선택)
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +147,10 @@ class MonthlyStatusCard extends StatelessWidget {
               ),
             ),
           ),
+          if (footer case final footer?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            footer,
+          ],
         ],
       ),
     );

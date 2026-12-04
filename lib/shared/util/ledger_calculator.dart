@@ -170,6 +170,31 @@ List<LedgerEntry> dueRecurringEntries(
   return changed;
 }
 
+/// 이번 달에 아직 등록되지 않은 매달 반복 거래를 날짜 순서로 냅니다.
+///
+/// 저장하지 않고 [now] 이후 이번 달 안에 올 다음 거래만 미리 만들어 냅니다. id 는 원래
+/// 거래의 id 를 그대로 둡니다. 날짜가 지나 이미 등록된 거래는 [dueRecurringEntries]가
+/// 만들었으므로 넣지 않습니다.
+List<LedgerEntry> upcomingRecurringEntries(
+  Iterable<LedgerEntry> entries,
+  DateTime now,
+) {
+  final upcoming = <LedgerEntry>[];
+  for (final source in entries) {
+    if (!source.isRecurring || source.recurrenceHandled) {
+      continue;
+    }
+    final next = nextMonthlyDate(
+      source.occurredAt,
+      source.recurringDay ?? source.occurredAt.day,
+    );
+    if (next.isAfter(now) && next.year == now.year && next.month == now.month) {
+      upcoming.add(source.asNextOccurrence(id: source.id, occurredAt: next));
+    }
+  }
+  return upcoming..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
+}
+
 /// [today]까지 하루도 빠지지 않고 기록한 날 수입니다. 오늘 기록이 없으면 0입니다.
 int recordStreak(Iterable<LedgerEntry> entries, DateTime today) {
   final days = {

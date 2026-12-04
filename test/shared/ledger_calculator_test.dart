@@ -144,6 +144,32 @@ void main() {
     });
   });
 
+  group('이번 달 남은 정기 거래', () {
+    LedgerEntry monthly(String id, DateTime at) => LedgerEntry(
+      id: id,
+      type: EntryType.expense,
+      amount: 300000,
+      title: '자동이체',
+      occurredAt: at,
+      assetId: 'bank',
+      isRecurring: true,
+    );
+
+    // 10일 거래는 이번 달 것이 이미 등록됐고, 20일 거래는 지난달 것까지만 있습니다.
+    final entries = [
+      monthly('tenth', DateTime(2026, 2, 10, 9)).asRecurrenceHandled(),
+      monthly('tenth-r202603', DateTime(2026, 3, 10, 9)),
+      monthly('twentieth', DateTime(2026, 2, 20, 9)),
+    ];
+
+    test('날짜가 지난 반복은 빼고 아직 오지 않은 것만 낸다', () {
+      final upcoming = upcomingRecurringEntries(entries, DateTime(2026, 3, 13));
+
+      expect(upcoming.map((entry) => entry.id), ['twentieth']);
+      expect(upcoming.single.occurredAt, DateTime(2026, 3, 20, 9));
+    });
+  });
+
   group('applyEntry', () {
     const assets = [
       AssetAccount(id: 'bank', name: '통장', kind: AssetKind.bank, balance: 1000),
