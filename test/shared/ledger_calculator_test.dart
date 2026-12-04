@@ -142,6 +142,47 @@ void main() {
 
       expect(dueRecurringEntries(once, now), isEmpty);
     });
+
+    test('주기 없이 저장된 예전 반복은 매달 반복으로 읽는다', () {
+      final saved = rent.toJson()..remove('recurrenceInterval');
+      final changed = dueRecurringEntries([
+        LedgerEntry.fromJson(saved),
+      ], DateTime(2026, 3));
+
+      expect(changed.map((entry) => entry.id), ['rent', 'rent-r202602']);
+    });
+  });
+
+  group('매주 반복', () {
+    final lesson = LedgerEntry(
+      id: 'lesson',
+      type: EntryType.expense,
+      amount: 40000,
+      title: '수영 강습',
+      occurredAt: DateTime(2026, 2, 23, 19),
+      assetId: 'bank',
+      isRecurring: true,
+      recurrenceInterval: RecurrenceInterval.weekly,
+    );
+
+    test('달을 넘어 밀린 주를 모두 만들고, 다시 돌려도 같은 주를 두 번 만들지 않는다', () {
+      final now = DateTime(2026, 3, 10, 20);
+      final once = dueRecurringEntries([lesson], now);
+      final created = once.where((entry) => !entry.recurrenceHandled);
+
+      expect(once.map((entry) => entry.id), [
+        'lesson',
+        'lesson-r20260302',
+        'lesson-r20260309',
+      ]);
+      expect(created.single.occurredAt, DateTime(2026, 3, 9, 19));
+
+      final later = dueRecurringEntries(created, DateTime(2026, 3, 16, 20));
+      expect(later.map((entry) => entry.id), [
+        'lesson-r20260309',
+        'lesson-r20260316',
+      ]);
+    });
   });
 
   group('이번 달 남은 정기 거래', () {
@@ -167,6 +208,29 @@ void main() {
 
       expect(upcoming.map((entry) => entry.id), ['twentieth']);
       expect(upcoming.single.occurredAt, DateTime(2026, 3, 20, 9));
+    });
+
+    test('매주 반복은 이번 달 남은 주마다 내고, 매일 반복은 내지 않는다', () {
+      LedgerEntry every(String id, RecurrenceInterval interval) => LedgerEntry(
+        id: id,
+        type: EntryType.expense,
+        amount: 5000,
+        title: id,
+        occurredAt: DateTime(2026, 3, 13, 8),
+        assetId: 'bank',
+        isRecurring: true,
+        recurrenceInterval: interval,
+      );
+
+      final upcoming = upcomingRecurringEntries([
+        every('weekly', RecurrenceInterval.weekly),
+        every('daily', RecurrenceInterval.daily),
+      ], DateTime(2026, 3, 13, 9));
+
+      expect(upcoming.map((entry) => entry.occurredAt), [
+        DateTime(2026, 3, 20, 8),
+        DateTime(2026, 3, 27, 8),
+      ]);
     });
   });
 

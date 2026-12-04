@@ -12,6 +12,18 @@ enum EntryType {
   transfer,
 }
 
+/// 반복 거래의 주기
+enum RecurrenceInterval {
+  /// 매일
+  daily,
+
+  /// 매주 같은 요일
+  weekly,
+
+  /// 매달 같은 날
+  monthly,
+}
+
 /// 가계부의 거래 한 건
 class LedgerEntry {
   const LedgerEntry({
@@ -28,6 +40,7 @@ class LedgerEntry {
     this.memo,
     this.isRecurring = false,
     this.recurringDay,
+    this.recurrenceInterval = RecurrenceInterval.monthly,
     this.recurrenceHandled = false,
   });
 
@@ -51,6 +64,10 @@ class LedgerEntry {
     memo: json['memo'] as String?,
     isRecurring: json['isRecurring'] as bool? ?? false,
     recurringDay: json['recurringDay'] as int?,
+    // 주기를 고르기 전에 저장한 반복은 모두 매달 반복입니다.
+    recurrenceInterval:
+        RecurrenceInterval.values.asNameMap()[json['recurrenceInterval']] ??
+        RecurrenceInterval.monthly,
     recurrenceHandled: json['recurrenceHandled'] as bool? ?? false,
   );
 
@@ -84,19 +101,22 @@ class LedgerEntry {
 
   final String? memo;
 
-  /// 매달 반복되는 거래인지 여부
+  /// 반복되는 거래인지 여부. 주기는 [recurrenceInterval]입니다.
   final bool isRecurring;
 
   /// 반복을 처음 건 날의 일(日). 31일에 건 반복이 2월을 지나도 다시 31일로 돌아오게 합니다.
   final int? recurringDay;
 
-  /// 이 거래의 다음 달 거래를 이미 만들었는지 여부. 같은 달을 두 번 만들지 않게 합니다.
+  /// 반복 주기. [isRecurring]이 false면 쓰지 않습니다.
+  final RecurrenceInterval recurrenceInterval;
+
+  /// 이 거래의 다음 거래를 이미 만들었는지 여부. 같은 거래를 두 번 만들지 않게 합니다.
   final bool recurrenceHandled;
 
   /// 프로젝트 태그를 뗀 거래
   LedgerEntry withoutProject() => _copy(keepProject: false);
 
-  /// 다음 달 거래를 만들었다고 표시한 거래
+  /// 다음 거래를 만들었다고 표시한 거래
   LedgerEntry asRecurrenceHandled() => _copy(recurrenceHandled: true);
 
   /// 반복으로 만들어지는 다음 거래. 내용은 같고 id와 일시만 다릅니다.
@@ -124,6 +144,7 @@ class LedgerEntry {
     memo: memo,
     isRecurring: isRecurring,
     recurringDay: recurringDay,
+    recurrenceInterval: recurrenceInterval,
     recurrenceHandled: recurrenceHandled ?? this.recurrenceHandled,
   );
 
@@ -142,6 +163,7 @@ class LedgerEntry {
     'memo': memo,
     'isRecurring': isRecurring,
     'recurringDay': recurringDay,
+    'recurrenceInterval': recurrenceInterval.name,
     'recurrenceHandled': recurrenceHandled,
   };
 }

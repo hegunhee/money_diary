@@ -132,13 +132,53 @@ DateTime nextMonthlyDate(DateTime from, int day) {
   );
 }
 
-final _occurrenceSuffix = RegExp(r'-r\d{6}$');
+/// [from]에서 [interval]만큼 지난 다음 반복 날짜입니다. 매일은 다음 날, 매주는 다음 주
+/// 같은 요일, 매달은 [day]일로 [nextMonthlyDate]를 따릅니다. 시각은 그대로 둡니다.
+DateTime nextRecurringDate(
+  DateTime from,
+  RecurrenceInterval interval,
+  int day,
+) => switch (interval) {
+  RecurrenceInterval.daily => DateTime(
+    from.year,
+    from.month,
+    from.day + 1,
+    from.hour,
+    from.minute,
+  ),
+  RecurrenceInterval.weekly => DateTime(
+    from.year,
+    from.month,
+    from.day + 7,
+    from.hour,
+    from.minute,
+  ),
+  RecurrenceInterval.monthly => nextMonthlyDate(from, day),
+};
 
-/// 매달 반복으로 지금까지 등록됐어야 할 거래를 만듭니다.
+DateTime _nextOf(LedgerEntry entry) => nextRecurringDate(
+  entry.occurredAt,
+  entry.recurrenceInterval,
+  entry.recurringDay ?? entry.occurredAt.day,
+);
+
+/// 반복으로 만든 거래 id 의 꼬리. 매달은 `-r202603`, 매일·매주는 `-r20260318` 입니다.
+final _occurrenceSuffix = RegExp(r'-r\d{6}(\d{2})?$');
+
+String _occurrenceId(String seriesId, LedgerEntry entry, DateTime at) {
+  String two(int value) => value.toString().padLeft(2, '0');
+  final month = '${at.year}${two(at.month)}';
+  return switch (entry.recurrenceInterval) {
+    RecurrenceInterval.monthly => '$seriesId-r$month',
+    _ => '$seriesId-r$month${two(at.day)}',
+  };
+}
+
+/// 반복으로 지금까지 등록됐어야 할 거래를 만듭니다.
 ///
-/// 돌려주는 목록에는 새로 만든 거래와, 다음 달 거래를 만들었다고 표시한 원래 거래가 함께
-/// 들어 있습니다. 여러 달을 건너뛰었으면 그 사이 달을 모두 만듭니다. 만들 것이 없으면
-/// 빈 목록입니다.
+/// 돌려주는 목록에는 새로 만든 거래와, 다음 거래를 만들었다고 표시한 원래 거래가 함께
+/// 들어 있습니다. 앱을 오래 열지 않아 여러 번을 건너뛰었으면 그 사이를 모두 만듭니다.
+/// 만들 것이 없으면 빈 목록입니다.
 List<LedgerEntry> dueRecurringEntries(
   Iterable<LedgerEntry> entries,
   DateTime now,
@@ -148,18 +188,16 @@ List<LedgerEntry> dueRecurringEntries(
     if (!source.isRecurring || source.recurrenceHandled) {
       continue;
     }
-    final day = source.recurringDay ?? source.occurredAt.day;
     final seriesId = source.id.replaceFirst(_occurrenceSuffix, '');
     var current = source;
     while (true) {
-      final next = nextMonthlyDate(current.occurredAt, day);
+      final next = _nextOf(current);
       if (next.isAfter(now)) {
         break;
       }
       changed.add(current.asRecurrenceHandled());
-      final month = '${next.year}${next.month.toString().padLeft(2, '0')}';
       current = current.asNextOccurrence(
-        id: '$seriesId-r$month',
+        id: _occurrenceId(seriesId, current, next),
         occurredAt: next,
       );
     }
@@ -170,26 +208,32 @@ List<LedgerEntry> dueRecurringEntries(
   return changed;
 }
 
-/// 이번 달에 아직 등록되지 않은 매달 반복 거래를 날짜 순서로 냅니다.
+/// 이번 달에 아직 등록되지 않은 매주·매달 반복 거래를 날짜 순서로 냅니다.
 ///
-/// 저장하지 않고 [now] 이후 이번 달 안에 올 다음 거래만 미리 만들어 냅니다. id 는 원래
+/// 저장하지 않고 [now] 이후 이번 달 안에 올 거래를 미리 만들어 냅니다. 매주 반복은 남은
+/// 주마다 한 건씩 들어갑니다. 매일 반복은 건수만 늘리므로 넣지 않습니다. id 는 원래
 /// 거래의 id 를 그대로 둡니다. 날짜가 지나 이미 등록된 거래는 [dueRecurringEntries]가
 /// 만들었으므로 넣지 않습니다.
 List<LedgerEntry> upcomingRecurringEntries(
   Iterable<LedgerEntry> entries,
   DateTime now,
 ) {
+  final nextMonth = DateTime(now.year, now.month + 1);
   final upcoming = <LedgerEntry>[];
   for (final source in entries) {
-    if (!source.isRecurring || source.recurrenceHandled) {
+    if (!source.isRecurring ||
+        source.recurrenceHandled ||
+        source.recurrenceInterval == RecurrenceInterval.daily) {
       continue;
     }
-    final next = nextMonthlyDate(
-      source.occurredAt,
-      source.recurringDay ?? source.occurredAt.day,
-    );
-    if (next.isAfter(now) && next.year == now.year && next.month == now.month) {
-      upcoming.add(source.asNextOccurrence(id: source.id, occurredAt: next));
+    var current = source;
+    var next = _nextOf(current);
+    while (next.isBefore(nextMonth)) {
+      if (next.isAfter(now)) {
+        upcoming.add(source.asNextOccurrence(id: source.id, occurredAt: next));
+      }
+      current = current.asNextOccurrence(id: source.id, occurredAt: next);
+      next = _nextOf(current);
     }
   }
   return upcoming..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
