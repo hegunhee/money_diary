@@ -12,6 +12,13 @@ jobs:
       # 소스 코드 체크아웃
       - uses: actions/checkout@v4
 
+      # 러너의 기본 Java 는 Gradle 8.14 가 읽지 못하는 버전일 수 있어 17 로 고정합니다.
+      - name: Java 설정
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       # Flutter SDK 설정
       - name: Flutter 설정
         uses: subosito/flutter-action@v2
