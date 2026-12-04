@@ -156,7 +156,13 @@
     "memo": "Details & memo",
     "title_hint": "Details (e.g. Starbucks Gangnam)",
     "memo_hint": "Memo",
-    "recurring": "Repeat monthly",
+    "recurring": "Repeat",
+    "recurrence": {
+      "none": "Off",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
     "error": {
       "amount": "Enter an amount.",
       "asset": "Choose an account.",
@@ -178,8 +184,8 @@
     "category_duplicate": "That category already exists.",
     "category_delete_confirm": "Delete '{}'? Records in this category stay as they are.",
     "transfer_need_asset": "A transfer needs a second account to receive the money. Add an account or card first.",
-    "recurring_next": "Next on {} · added automatically every month",
-    "recurring_handled": "Next month's record has already been added"
+    "recurring_next": "Next on {} · added automatically",
+    "recurring_handled": "The next record has already been added"
   },
   "report": {
     "net_saving": "Net savings this month",

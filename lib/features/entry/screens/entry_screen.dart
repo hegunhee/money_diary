@@ -23,7 +23,6 @@ import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_fill_button.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
-import 'package:money_diary/shared/widgets/app_tap_row.dart';
 import 'package:money_diary/shared/widgets/asset_edit_sheet.dart';
 import 'package:money_diary/shared/widgets/inline_error_text.dart';
 
@@ -67,7 +66,11 @@ class EntryScreen extends HookConsumerWidget {
     final toAssetId = useState(editing?.toAssetId);
     final category = useState(editing?.category ?? LedgerCategory.food);
     final projectId = useState(editing?.projectId);
-    final recurring = useState(editing?.isRecurring ?? false);
+    final interval = useState<RecurrenceInterval?>(
+      editing != null && editing.isRecurring
+          ? editing.recurrenceInterval
+          : null,
+    );
     final errors = useState(const <EntryFormError>{});
     final saving = useState(false);
     final saveFailed = useState(false);
@@ -209,10 +212,11 @@ class EntryScreen extends HookConsumerWidget {
             : null,
         projectId: isTransfer ? null : projectId.value,
         memo: memo.text.trim().isEmpty ? null : memo.text.trim(),
-        isRecurring: recurring.value,
-        recurringDay: recurring.value ? recurringDay : null,
+        isRecurring: interval.value != null,
+        recurringDay: interval.value == null ? null : recurringDay,
+        recurrenceInterval: interval.value ?? RecurrenceInterval.monthly,
         recurrenceHandled:
-            recurring.value && (editing?.recurrenceHandled ?? false),
+            interval.value != null && (editing?.recurrenceHandled ?? false),
       );
       saving.value = true;
       saveFailed.value = false;
@@ -352,51 +356,67 @@ class EntryScreen extends HookConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTapRow(
-              onTap: () => recurring.value = !recurring.value,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: recurring.value,
-                      onChanged: (value) => recurring.value = value ?? false,
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'entry.recurring'.tr(),
-                            style: AppTypography.bodyMd.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w600,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.event_repeat,
+                        size: 20,
+                        color: colors.textSecondary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        'entry.recurring'.tr(),
+                        style: AppTypography.bodyMd.copyWith(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final option in [
+                        null,
+                        ...RecurrenceInterval.values,
+                      ])
+                        AppFilterChip(
+                          label: 'entry.recurrence.${option?.name ?? 'none'}'
+                              .tr(),
+                          selected: interval.value == option,
+                          onTap: () => interval.value = option,
+                        ),
+                    ],
+                  ),
+                  if (interval.value case final selected?) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      editing?.recurrenceHandled ?? false
+                          ? 'entry.recurring_handled'.tr()
+                          : 'entry.recurring_next'.tr(
+                              args: [
+                                dottedDateLabel(
+                                  nextRecurringDate(
+                                    occurredAt.value,
+                                    selected,
+                                    recurringDay,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          if (recurring.value)
-                            Text(
-                              editing?.recurrenceHandled ?? false
-                                  ? 'entry.recurring_handled'.tr()
-                                  : 'entry.recurring_next'.tr(
-                                      args: [
-                                        dottedDateLabel(
-                                          nextMonthlyDate(
-                                            occurredAt.value,
-                                            recurringDay,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                              style: AppTypography.bodySm.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                        ],
+                      style: AppTypography.bodySm.copyWith(
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
