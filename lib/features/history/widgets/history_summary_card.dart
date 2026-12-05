@@ -47,26 +47,29 @@ class HistorySummaryCard extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (dot != null) ...[
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: dot,
-                                  shape: BoxShape.circle,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (dot != null) ...[
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: dot,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const SizedBox.square(dimension: 6),
                                 ),
-                                child: const SizedBox.square(dimension: 6),
+                                const SizedBox(width: AppSpacing.xs),
+                              ],
+                              Text(
+                                label,
+                                style: AppTypography.labelMd.copyWith(
+                                  color: colors.textSecondary,
+                                ),
                               ),
-                              const SizedBox(width: AppSpacing.xs),
                             ],
-                            Text(
-                              label,
-                              style: AppTypography.labelMd.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         FittedBox(
@@ -93,8 +96,10 @@ class HistorySummaryCard extends StatelessWidget {
               height: 6,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // 글자를 키우면 남은 예산이 다음 줄로 내려갑니다.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
               children: [
                 Text(
                   'history.budget_usage'.tr(

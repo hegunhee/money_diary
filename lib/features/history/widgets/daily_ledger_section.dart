@@ -40,34 +40,51 @@ class DailyLedgerSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: Row(
+          // 한 줄에 다 들어가지 않으면 합계를 다음 줄로 내립니다.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
-              Text(
-                monthDayLabel(day.date),
-                style: AppTypography.headlineSm.copyWith(
-                  color: colors.textPrimary,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    monthDayLabel(day.date),
+                    style: AppTypography.headlineSm.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppBadge(
+                    weekdayLabel(day.date),
+                    background: colors.surfaceHigh,
+                    foreground: colors.textSecondary,
+                  ),
+                ],
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DailyNetText(day.totals),
+                    if (day.totals.transferCount > 0) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'history.transfer_count'.tr(
+                          args: ['${day.totals.transferCount}'],
+                        ),
+                        style: AppTypography.labelSm.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              AppBadge(
-                weekdayLabel(day.date),
-                background: colors.surfaceHigh,
-                foreground: colors.textSecondary,
-              ),
-              const Spacer(),
-              DailyNetText(day.totals),
-              if (day.totals.transferCount > 0) ...[
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  'history.transfer_count'.tr(
-                    args: ['${day.totals.transferCount}'],
-                  ),
-                  style: AppTypography.labelSm.copyWith(
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

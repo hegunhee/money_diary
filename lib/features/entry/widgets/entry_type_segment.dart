@@ -78,12 +78,17 @@ class EntryTypeSegment extends StatelessWidget {
                                 : colors.textSecondary,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            'entry.type.${type.name}'.tr(),
-                            style: AppTypography.headlineSm.copyWith(
-                              color: type == selected
-                                  ? entryTypeColor(colors, type)
-                                  : colors.textSecondary,
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'entry.type.${type.name}'.tr(),
+                                style: AppTypography.headlineSm.copyWith(
+                                  color: type == selected
+                                      ? entryTypeColor(colors, type)
+                                      : colors.textSecondary,
+                                ),
+                              ),
                             ),
                           ),
                         ],

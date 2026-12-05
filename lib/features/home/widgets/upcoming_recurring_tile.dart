@@ -131,32 +131,53 @@ class _UpcomingRow extends StatelessWidget {
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
-          child: Row(
-            children: [
-              Text(
-                '${monthDayLabel(entry.occurredAt)} '
-                '${weekdayShortLabel(entry.occurredAt)}',
-                style: AppTypography.labelMd.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  entry.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodyMd.copyWith(
-                    color: colors.textPrimary,
+          // 글자를 키워도 이름 자리가 남도록 날짜와 금액은 줄의 일부를 넘으면 줄입니다.
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.25,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${monthDayLabel(entry.occurredAt)} '
+                      '${weekdayShortLabel(entry.occurredAt)}',
+                      style: AppTypography.labelMd.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                signedWonLabel(entry.type, entry.amount),
-                style: AppTypography.amountMd.copyWith(color: amountColor),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    entry.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyMd.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.4,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      signedWonLabel(entry.type, entry.amount),
+                      style: AppTypography.amountMd.copyWith(
+                        color: amountColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

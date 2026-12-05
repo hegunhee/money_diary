@@ -23,27 +23,38 @@ class AssetBudgetRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(asset.category.icon, size: 18, color: colors.textSecondary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                asset.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodyMd.copyWith(
-                  color: colors.textPrimary,
+        // 글자를 키워도 자산 이름 자리가 남도록 금액은 줄의 60%를 넘으면 줄입니다.
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              Icon(asset.category.icon, size: 18, color: colors.textSecondary),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  asset.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMd.copyWith(
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
-            ),
-            Text(
-              '${wonSymbolLabel(spent)} / ${wonSymbolLabel(asset.monthlyBudget)}',
-              style: AppTypography.labelMd.copyWith(
-                color: over ? colors.expense : colors.textSecondary,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.6,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${wonSymbolLabel(spent)} / ${wonSymbolLabel(asset.monthlyBudget)}',
+                    style: AppTypography.labelMd.copyWith(
+                      color: over ? colors.expense : colors.textSecondary,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         AppProgressBar(

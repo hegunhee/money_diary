@@ -67,25 +67,30 @@ class NetWorthCard extends HookWidget {
               ),
             ],
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '₩',
-                style: AppTypography.headlineMd.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '₩',
+                  style: AppTypography.headlineMd.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                hidden.value ? _hidden : formatWon(total),
-                style: AppTypography.displayCurrencyMobile.copyWith(
-                  color: colors.textPrimary,
+                const SizedBox(width: 6),
+                Text(
+                  hidden.value ? _hidden : formatWon(total),
+                  style: AppTypography.displayCurrencyMobile.copyWith(
+                    color: colors.textPrimary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           // 금액과 비율이 함께 들어가 길어서 머리줄 옆이 아니라 금액 아래 한 줄을 씁니다.
           if (previous > 0 && !hidden.value) ...[
@@ -123,37 +128,40 @@ class NetWorthCard extends HookWidget {
                       horizontal: 10,
                       vertical: AppSpacing.xs,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: dot,
-                            shape: BoxShape.circle,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: dot,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const SizedBox.square(dimension: 6),
                           ),
-                          child: const SizedBox.square(dimension: 6),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          kind.label,
-                          style: AppTypography.labelMd.copyWith(
-                            color: colors.textSecondary,
+                          const SizedBox(width: 6),
+                          Text(
+                            kind.label,
+                            style: AppTypography.labelMd.copyWith(
+                              color: colors.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          hidden.value
-                              ? _hidden
-                              : formatWon(
-                                  assetTotal(
-                                    assets.where((a) => a.kind == kind),
+                          const SizedBox(width: 6),
+                          Text(
+                            hidden.value
+                                ? _hidden
+                                : formatWon(
+                                    assetTotal(
+                                      assets.where((a) => a.kind == kind),
+                                    ),
                                   ),
-                                ),
-                          style: AppTypography.amountMd.copyWith(
-                            color: colors.textPrimary,
+                            style: AppTypography.amountMd.copyWith(
+                              color: colors.textPrimary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
