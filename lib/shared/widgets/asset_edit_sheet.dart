@@ -60,25 +60,43 @@ class AssetEditSheet extends HookConsumerWidget {
       }
     }
 
-    Future<String?> save() async {
-      if (name.text.trim().isEmpty) {
-        return 'settings.asset_name_required'.tr();
+    Future<void> save() async {
+      final trimmed = name.text.trim();
+      if (trimmed.isEmpty) {
+        error.value = 'settings.asset_name_required'.tr();
+        return;
       }
-      await ref
-          .read(ledgerProvider.notifier)
-          .saveAsset(
-            AssetAccount(
-              id:
-                  editing?.id ??
-                  'asset-${DateTime.now().microsecondsSinceEpoch}',
-              name: name.text.trim(),
-              kind: category.value.kind,
-              customCategory: category.value.isCustom ? category.value : null,
-              balance: parseWon(balance.text),
-              monthlyBudget: editing?.monthlyBudget ?? 0,
-            ),
-          );
-      return null;
+      // 지운 자산과 같은 이름이면 되살려 지난 거래와 다시 잇거나, 따로 새로 만들지 묻습니다.
+      final hidden = editing == null
+          ? ref.read(ledgerProvider).value?.hiddenAssetNamed(trimmed)
+          : null;
+      final AssetAccount? base;
+      if (hidden == null) {
+        base = editing;
+      } else {
+        final restore = await _askRestore(context, trimmed);
+        if (restore == null || !context.mounted) {
+          return;
+        }
+        base = restore ? hidden : null;
+      }
+      await run(() async {
+        await ref
+            .read(ledgerProvider.notifier)
+            .saveAsset(
+              AssetAccount(
+                id:
+                    base?.id ??
+                    'asset-${DateTime.now().microsecondsSinceEpoch}',
+                name: trimmed,
+                kind: category.value.kind,
+                customCategory: category.value.isCustom ? category.value : null,
+                balance: parseWon(balance.text),
+                monthlyBudget: base?.monthlyBudget ?? 0,
+              ),
+            );
+        return null;
+      });
     }
 
     Future<void> addCategory() async {
@@ -102,12 +120,10 @@ class AssetEditSheet extends HookConsumerWidget {
       if (!confirmed) {
         return;
       }
-      await run(
-        () async =>
-            await ref.read(ledgerProvider.notifier).deleteAsset(editing.id)
-            ? null
-            : 'settings.asset_in_use'.tr(),
-      );
+      await run(() async {
+        await ref.read(ledgerProvider.notifier).deleteAsset(editing.id);
+        return null;
+      });
     }
 
     return Column(
@@ -162,7 +178,7 @@ class AssetEditSheet extends HookConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         AppFillButton(
           label: 'common.save'.tr(),
-          onPressed: busy.value ? null : () => run(save),
+          onPressed: busy.value ? null : save,
         ),
         if (editing != null)
           TextButton(
@@ -173,3 +189,23 @@ class AssetEditSheet extends HookConsumerWidget {
     );
   }
 }
+
+/// 지운 자산과 같은 이름으로 만들 때 되살릴지 묻습니다. 되살리면 true, 새로 만들면 false,
+/// 닫으면 null입니다.
+Future<bool?> _askRestore(BuildContext context, String name) =>
+    showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text('settings.asset_restore_message'.tr(args: [name])),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('settings.asset_restore_new'.tr()),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('settings.asset_restore'.tr()),
+          ),
+        ],
+      ),
+    );
