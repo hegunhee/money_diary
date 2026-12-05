@@ -70,85 +70,105 @@ class LedgerEntryRow extends StatelessWidget {
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
-        child: Row(
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-              child: SizedBox.square(
-                dimension: 44,
-                child: Icon(
-                  entry.type == EntryType.transfer
-                      ? Icons.swap_horiz
-                      : (category ?? LedgerCategory.etc).icon,
-                  size: 22,
-                  color: accent,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Icon(
+                    entry.type == EntryType.transfer
+                        ? Icons.swap_horiz
+                        : (category ?? LedgerCategory.etc).icon,
+                    size: 22,
+                    color: accent,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          entry.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodyLg.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w600,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) => Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              entry.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodyLg.copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
+                          if (badge != null) ...[
+                            const SizedBox(width: 6),
+                            // 프로젝트 이름처럼 긴 배지는 줄의 반까지만 쓰고 줄입니다.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: constraints.maxWidth / 2,
+                              ),
+                              child: AppBadge(
+                                badge,
+                                background: entry.type == EntryType.transfer
+                                    ? colors.transferTint
+                                    : null,
+                                foreground: entry.type == EntryType.transfer
+                                    ? colors.transfer
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySm.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // 큰 금액을 큰 글씨로 보아도 거래 이름 자리가 남도록 줄의 40%를 넘으면 줄입니다.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.4,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        signedWonLabel(entry.type, entry.amount),
+                        style: AppTypography.amountLg.copyWith(
+                          color: entry.type == EntryType.transfer
+                              ? colors.textPrimary
+                              : accent,
                         ),
                       ),
-                      if (badge != null) ...[
-                        const SizedBox(width: 6),
-                        AppBadge(
-                          badge,
-                          background: entry.type == EntryType.transfer
-                              ? colors.transferTint
-                              : null,
-                          foreground: entry.type == EntryType.transfer
-                              ? colors.transfer
-                              : null,
+                      Text(
+                        timeLabel(entry.occurredAt),
+                        style: AppTypography.labelMd.copyWith(
+                          color: colors.textSecondary,
                         ),
-                      ],
+                      ),
                     ],
                   ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySm.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  signedWonLabel(entry.type, entry.amount),
-                  style: AppTypography.amountLg.copyWith(
-                    color: entry.type == EntryType.transfer
-                        ? colors.textPrimary
-                        : accent,
-                  ),
-                ),
-                Text(
-                  timeLabel(entry.occurredAt),
-                  style: AppTypography.labelMd.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -51,21 +51,28 @@ class MonthlyStatusCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                'home.month_status'.tr(args: ['${month.month}']),
-                style: AppTypography.headlineSm.copyWith(
-                  color: colors.textPrimary,
+              // 글자를 키우면 며칠째인지가 다음 줄로 내려갑니다.
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'home.month_status'.tr(args: ['${month.month}']),
+                      style: AppTypography.headlineSm.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    if (dayOfMonth != null)
+                      Text(
+                        'home.day_count'.tr(args: ['$dayOfMonth']),
+                        style: AppTypography.labelSm.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              if (dayOfMonth != null)
-                Text(
-                  'home.day_count'.tr(args: ['$dayOfMonth']),
-                  style: AppTypography.labelSm.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              const Spacer(),
               if (totals.income > 0)
                 AppBadge(
                   'home.savings_rate'.tr(
@@ -196,10 +203,15 @@ class _FlowTile extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      label,
-                      style: AppTypography.labelMd.copyWith(
-                        color: colors.textSecondary,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          style: AppTypography.labelMd.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
                       ),
                     ),
                     DecoratedBox(

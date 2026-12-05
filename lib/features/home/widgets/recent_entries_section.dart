@@ -62,10 +62,14 @@ class RecentEntriesSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              'home.recent_title'.tr(),
-              style: AppTypography.headlineSm.copyWith(
-                color: colors.textPrimary,
+            Flexible(
+              child: Text(
+                'home.recent_title'.tr(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headlineSm.copyWith(
+                  color: colors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -135,18 +139,28 @@ class RecentEntriesSection extends StatelessWidget {
                         horizontal: AppSpacing.md,
                         vertical: AppSpacing.sm,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _dayLabel(day.date),
-                            style: AppTypography.labelMd.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w600,
+                      // 한 줄에 다 들어가지 않으면 합계를 다음 줄로 내립니다.
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            Text(
+                              _dayLabel(day.date),
+                              style: AppTypography.labelMd.copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          DailyNetText(day.totals),
-                        ],
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: DailyNetText(day.totals),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
