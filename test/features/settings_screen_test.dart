@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/features/settings/screens/settings_screen.dart';
+import 'package:money_diary/shared/controllers/ledger_controller.dart';
+import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
@@ -8,7 +11,7 @@ import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
-  testWidgets('자산을 더하면 순자산에 반영되고, 거래에 쓰인 자산은 지워지지 않는다', (tester) async {
+  testWidgets('자산을 더하면 순자산에 반영된다', (tester) async {
     tester.view.physicalSize = const Size(430, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -27,14 +30,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('비상금 통장'), findsOneWidget);
     expect(find.text('19,450,200'), findsOneWidget);
+  });
 
-    await tester.longPress(find.text('현대카드 ZERO'));
+  testWidgets('거래에 쓰인 자산을 지우면 목록과 순자산에서 빠지고, 같은 이름으로 다시 만들면 되살릴 수 있다', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, const SettingsScreen());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    LedgerBook book() => container.read(ledgerProvider).value!;
+    final toss = book().assets.singleWhere((a) => a.name == '토스뱅크');
+    expect(book().entries.any((e) => e.assetId == toss.id), isTrue);
+
+    await tester.longPress(find.text('토스뱅크'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('이 자산 삭제'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('삭제'));
     await tester.pumpAndSettle();
-    expect(find.text('이 자산을 쓴 거래가 있어 지울 수 없어요.'), findsOneWidget);
+    expect(find.text('토스뱅크'), findsNothing);
+    expect(
+      find.text(formatWon(netWorth(book().visibleAssets))),
+      findsOneWidget,
+    );
+    expect(book().assetById(toss.id)!.isHidden, isTrue);
+
+    await tester.tap(find.text('자산 추가'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '토스뱅크');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('되살리기'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('토스뱅크'), findsOneWidget);
+    expect(book().assets.where((a) => a.name == '토스뱅크'), hasLength(1));
+    expect(book().assetById(toss.id)!.isHidden, isFalse);
   });
 
   testWidgets('자산 종류 탭을 고르면 그 종류의 자산만 보인다', (tester) async {
@@ -103,7 +138,10 @@ void main() {
 
     await tester.drag(find.text('주택청약'), const Offset(-360, 0));
     await tester.pumpAndSettle();
-    expect(find.text("'주택청약' 자산을 지울까요? 되돌릴 수 없어요."), findsOneWidget);
+    expect(
+      find.text("'주택청약' 자산을 지울까요? 이 자산으로 적은 내역은 그대로 남아요."),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('취소'));
     await tester.pumpAndSettle();

@@ -130,4 +130,34 @@ void main() {
     expect(book.assetById('emergency')!.category.customName, '비상금');
     expect(book.allAssetCategories.last, category);
   });
+
+  test('지운 자산은 다시 열어도, 그 자산으로 적은 거래를 고쳐 잔액이 바뀌어도 숨겨진 채로 남는다', () async {
+    final repository = LedgerRepository();
+    final sample = buildSampleLedger(DateTime(2026, 3, 18));
+    await repository.replace(sample);
+    final hidden = sample.assetById('cash')!.asHidden();
+    await repository.saveAsset(hidden);
+    final lunch = LedgerEntry(
+      id: 'lunch',
+      type: EntryType.expense,
+      amount: 9000,
+      title: '점심',
+      occurredAt: DateTime(2026, 3, 18, 12),
+      assetId: 'cash',
+    );
+    await repository.saveEntry(
+      lunch,
+      applyEntry([hidden], lunch),
+    );
+    await Hive.close();
+    Hive.init(directory.path);
+
+    final book = await LedgerRepository().load();
+    expect(book.assetById('cash')!.isHidden, isTrue);
+    expect(book.assetById('cash')!.balance, hidden.balance - 9000);
+    expect(
+      book.visibleAssets.map((asset) => asset.id),
+      isNot(contains('cash')),
+    );
+  });
 }

@@ -17,7 +17,14 @@ class LedgerBook {
 
   final List<LedgerEntry> entries;
 
+  /// 모든 자산. 지워서 숨긴 자산도 지난 거래가 가리키므로 들어 있습니다.
   final List<AssetAccount> assets;
+
+  /// 목록·합계·고르기에 보이는 자산. 지워서 숨긴 자산은 빠집니다.
+  List<AssetAccount> get visibleAssets => [
+    for (final asset in assets)
+      if (!asset.isHidden) asset,
+  ];
 
   final List<Project> projects;
 
@@ -60,10 +67,20 @@ class LedgerBook {
     return [
       ...known,
       ...{
-        for (final asset in assets)
+        for (final asset in visibleAssets)
           if (!known.contains(asset.category)) asset.category,
       },
     ];
+  }
+
+  /// 이름이 [name]인 숨긴 자산. 같은 이름으로 새 자산을 만들 때 되살릴지 묻는 데 씁니다.
+  AssetAccount? hiddenAssetNamed(String name) {
+    for (final asset in assets) {
+      if (asset.isHidden && asset.name == name) {
+        return asset;
+      }
+    }
+    return null;
   }
 
   AssetAccount? assetById(String? id) {

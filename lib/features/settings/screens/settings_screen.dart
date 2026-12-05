@@ -57,21 +57,16 @@ class SettingsScreen extends HookConsumerWidget {
       if (!confirmed) {
         return;
       }
-      var message = 'common.delete_failed'.tr();
       try {
-        if (await ref.read(ledgerProvider.notifier).deleteAsset(asset.id)) {
-          return;
-        }
-        message = 'settings.asset_in_use'.tr();
+        await ref.read(ledgerProvider.notifier).deleteAsset(asset.id);
       } on Object {
-        // 아래에서 실패를 알립니다.
-      }
-      if (context.mounted) {
-        await showNotice(
-          context,
-          message: message,
-          closeLabel: 'common.close'.tr(),
-        );
+        if (context.mounted) {
+          await showNotice(
+            context,
+            message: 'common.delete_failed'.tr(),
+            closeLabel: 'common.close'.tr(),
+          );
+        }
       }
     }
 
@@ -133,7 +128,7 @@ class SettingsScreen extends HookConsumerWidget {
             .reorderAssets(
               moveAsset(
                 book.assets,
-                (asset) => asset.category == category,
+                (asset) => !asset.isHidden && asset.category == category,
                 from,
                 to,
               ),
@@ -158,8 +153,9 @@ class SettingsScreen extends HookConsumerWidget {
         ),
         data: (book) {
           final thisMonth = entriesInMonth(book.entries, today);
+          final assets = book.visibleAssets;
           final budgeted = [
-            for (final asset in book.assets)
+            for (final asset in assets)
               if (asset.monthlyBudget > 0) asset,
           ];
           final categories = book.allAssetCategories;
@@ -170,7 +166,7 @@ class SettingsScreen extends HookConsumerWidget {
                 (
                   category,
                   [
-                    for (final asset in book.assets)
+                    for (final asset in assets)
                       if (asset.category == category) asset,
                   ],
                 ),
@@ -198,7 +194,7 @@ class SettingsScreen extends HookConsumerWidget {
                                 title: 'settings.budget'.tr(),
                                 child: BudgetEditSheet(
                                   monthlyBudget: book.monthlyBudget,
-                                  assets: book.assets,
+                                  assets: assets,
                                 ),
                               ),
                               child: Padding(
@@ -285,7 +281,7 @@ class SettingsScreen extends HookConsumerWidget {
                         ],
                       ),
                       NetWorthCard(
-                        assets: book.assets,
+                        assets: assets,
                         monthlyChange: totalsOf(thisMonth).net,
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -323,7 +319,7 @@ class SettingsScreen extends HookConsumerWidget {
                       if (groups.isEmpty)
                         AppCard(
                           child: Text(
-                            book.assets.isEmpty
+                            assets.isEmpty
                                 ? 'settings.assets_empty'.tr()
                                 : 'settings.asset_tab_empty'.tr(),
                             textAlign: TextAlign.center,
