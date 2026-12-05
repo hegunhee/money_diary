@@ -1,3 +1,5 @@
+import 'package:money_diary/shared/models/asset_category.dart';
+
 /// 자산의 종류
 enum AssetKind {
   /// 보통예금
@@ -29,15 +31,28 @@ class AssetAccount {
     required this.kind,
     required this.balance,
     this.monthlyBudget = 0,
+    this.customCategory,
   });
 
-  factory AssetAccount.fromJson(Map<String, dynamic> json) => AssetAccount(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    kind: AssetKind.values.byName(json['kind'] as String),
-    balance: json['balance'] as int,
-    monthlyBudget: json['monthlyBudget'] as int? ?? 0,
-  );
+  factory AssetAccount.fromJson(Map<String, dynamic> json) {
+    final kind = AssetKind.values.byName(json['kind'] as String);
+    final categoryId = json['categoryId'] as String?;
+    return AssetAccount(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      kind: kind,
+      balance: json['balance'] as int,
+      monthlyBudget: json['monthlyBudget'] as int? ?? 0,
+      // 카테고리가 나중에 지워져도 자산에는 이름이 남아 그대로 묶여 보입니다.
+      customCategory: categoryId == null
+          ? null
+          : AssetCategory(
+              id: categoryId,
+              kind: kind,
+              customName: json['categoryName'] as String? ?? categoryId,
+            ),
+    );
+  }
 
   final String id;
 
@@ -51,12 +66,18 @@ class AssetAccount {
   /// 이 자산으로 한 달에 쓸 지출 예산(원). 정하지 않았으면 0입니다.
   final int monthlyBudget;
 
+  /// 사용자가 더한 카테고리. null이면 [kind]의 기본 카테고리에 묶입니다.
+  final AssetCategory? customCategory;
+
+  AssetCategory get category => customCategory ?? AssetCategory.of(kind);
+
   AssetAccount withBalance(int balance) => AssetAccount(
     id: id,
     name: name,
     kind: kind,
     balance: balance,
     monthlyBudget: monthlyBudget,
+    customCategory: customCategory,
   );
 
   AssetAccount withMonthlyBudget(int monthlyBudget) => AssetAccount(
@@ -65,6 +86,7 @@ class AssetAccount {
     kind: kind,
     balance: balance,
     monthlyBudget: monthlyBudget,
+    customCategory: customCategory,
   );
 
   Map<String, dynamic> toJson() => {
@@ -73,5 +95,7 @@ class AssetAccount {
     'kind': kind.name,
     'balance': balance,
     'monthlyBudget': monthlyBudget,
+    'categoryId': customCategory?.id,
+    'categoryName': customCategory?.customName,
   };
 }

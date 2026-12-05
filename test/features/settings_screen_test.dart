@@ -28,7 +28,7 @@ void main() {
     expect(find.text('비상금 통장'), findsOneWidget);
     expect(find.text('19,450,200'), findsOneWidget);
 
-    await tester.tap(find.text('현대카드 ZERO'));
+    await tester.longPress(find.text('현대카드 ZERO'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('이 자산 삭제'));
     await tester.pumpAndSettle();
@@ -53,6 +53,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('토스뱅크'), findsOneWidget);
   });
+
+  testWidgets(
+    '더한 자산 카테고리에 넣은 자산은 그 카테고리로 묶여 순자산에 더해지고, 자산이 있는 카테고리는 지워지지 않는다',
+    (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(430, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, const SettingsScreen());
+
+      await tester.tap(find.text('자산 추가'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '비상금 통장');
+      await tester.tap(find.widgetWithText(AppFilterChip, '카테고리 추가').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, '카테고리 이름'),
+        '비상금',
+      );
+      await tester.tap(find.text('저장').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '1000000');
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(find.text('비상금 1개'), findsOneWidget);
+      expect(find.text('19,450,200'), findsOneWidget);
+
+      final chip = find.widgetWithText(AppFilterChip, '비상금');
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.longPress(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('삭제'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('이 카테고리에 자산이 있어 지울 수 없어요. 자산을 다른 카테고리로 옮겨 주세요.'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('자산을 왼쪽으로 밀면 바로 지우지 않고 지울지 묻는다', (tester) async {
     tester.view.physicalSize = const Size(430, 1800);
@@ -92,7 +133,9 @@ void main() {
     );
     expect(find.text('₩ ${formatWon(spent)} / ₩ 1,000,000'), findsOneWidget);
 
-    await tester.tap(find.text('현대카드 ZERO').last);
+    await tester.longPress(find.text('현대카드 ZERO').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('자산 수정'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();

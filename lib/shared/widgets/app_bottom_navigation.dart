@@ -5,7 +5,7 @@ import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
 import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 
-/// 하단 탭 바 (홈 · 내역 · 분석 · 프로젝트 · 설정)
+/// 하단 탭 바 (홈 · 내역 · 분석 · 설정)
 class AppBottomNavigation extends ConsumerWidget {
   const AppBottomNavigation({super.key});
 
@@ -15,7 +15,6 @@ class AppBottomNavigation extends ConsumerWidget {
     MainTab.home => Icons.home_outlined,
     MainTab.history => Icons.receipt_long_outlined,
     MainTab.report => Icons.pie_chart_outline,
-    MainTab.projects => Icons.folder_outlined,
     MainTab.settings => Icons.settings_outlined,
   };
 

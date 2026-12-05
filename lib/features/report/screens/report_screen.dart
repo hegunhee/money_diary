@@ -7,13 +7,16 @@ import 'package:money_diary/core/themes/app_layout.dart';
 import 'package:money_diary/core/themes/app_palette.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
+import 'package:money_diary/features/projects/screens/projects_screen.dart';
 import 'package:money_diary/features/report/models/report_tab.dart';
+import 'package:money_diary/features/report/screens/share_entries_screen.dart';
 import 'package:money_diary/features/report/widgets/report_summary_card.dart';
 import 'package:money_diary/features/report/widgets/share_donut_chart.dart';
 import 'package:money_diary/features/report/widgets/share_row.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
+import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
@@ -34,6 +37,11 @@ class ReportScreen extends HookConsumerWidget {
     final tab = useState(ReportTab.category);
     final ledger = ref.watch(ledgerProvider);
     final month = ref.watch(selectedMonthProvider);
+
+    void openShare(String title, bool Function(LedgerEntry) matches) =>
+        Navigator.of(
+          context,
+        ).push(ShareEntriesScreen.route(title: title, matches: matches));
 
     return Scaffold(
       body: ledger.when(
@@ -170,6 +178,13 @@ class ReportScreen extends HookConsumerWidget {
                                 amount: share.amount,
                                 ratio: share.ratio,
                                 color: shareColorAt(colors, index),
+                                onTap: () => openShare(
+                                  share.category.label,
+                                  (entry) =>
+                                      entry.type == EntryType.expense &&
+                                      (entry.category ?? LedgerCategory.etc) ==
+                                          share.category,
+                                ),
                               ),
                           ],
                           ReportTab.asset => [
@@ -200,11 +215,11 @@ class ReportScreen extends HookConsumerWidget {
                             const SizedBox(height: AppSpacing.sm),
                             for (final (index, share) in assets.indexed)
                               ShareRow(
-                                icon: share.asset.kind.icon,
+                                icon: share.asset.category.icon,
                                 name: share.asset.name,
                                 caption: [
                                   percentLabel(share.ratio),
-                                  share.asset.kind.label,
+                                  share.asset.category.label,
                                   if (share.asset.monthlyBudget > 0)
                                     'report.budget_usage'.tr(
                                       args: [
@@ -220,6 +235,12 @@ class ReportScreen extends HookConsumerWidget {
                                 amount: share.amount,
                                 ratio: share.ratio,
                                 color: shareColorAt(colors, index),
+                                onTap: () => openShare(
+                                  share.asset.name,
+                                  (entry) =>
+                                      entry.assetId == share.asset.id ||
+                                      entry.toAssetId == share.asset.id,
+                                ),
                               ),
                           ],
                           ReportTab.project => [
@@ -253,12 +274,26 @@ class ReportScreen extends HookConsumerWidget {
                                 amount: spent,
                                 ratio: spent / totals.expense,
                                 color: shareColorAt(colors, index),
+                                onTap: () => openShare(
+                                  project.name,
+                                  (entry) => entry.projectId == project.id,
+                                ),
                               ),
                           ],
                         },
                     ],
                   ),
                 ),
+                if (tab.value == ReportTab.project) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppFillButton(
+                    label: 'report.manage_projects'.tr(),
+                    icon: Icons.folder_outlined,
+                    variant: AppFillVariant.tonal,
+                    onPressed: () =>
+                        Navigator.of(context).push(ProjectsScreen.route()),
+                  ),
+                ],
                 if (categories.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   AppCard(

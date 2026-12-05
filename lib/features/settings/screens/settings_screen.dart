@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
+import 'package:money_diary/core/themes/app_layout.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
+import 'package:money_diary/features/entry/screens/entry_screen.dart';
 import 'package:money_diary/features/settings/widgets/asset_budget_row.dart';
 import 'package:money_diary/features/settings/widgets/asset_reorderable_list.dart';
 import 'package:money_diary/features/settings/widgets/budget_edit_sheet.dart';
@@ -12,6 +14,7 @@ import 'package:money_diary/features/settings/widgets/net_worth_card.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
@@ -21,6 +24,7 @@ import 'package:money_diary/shared/widgets/app_error_view.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
 import 'package:money_diary/shared/widgets/app_tap_row.dart';
+import 'package:money_diary/shared/widgets/asset_category_add_sheet.dart';
 import 'package:money_diary/shared/widgets/asset_edit_sheet.dart';
 
 /// 설정 — 한 달 예산과 자산(계좌·카드·현금)을 관리합니다.
@@ -30,10 +34,8 @@ class SettingsScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    // 자산 목록을 거르는 탭. null이면 전체를 보여 줍니다.
-    final kind = useState<AssetKind?>(null);
-    bool inTab(AssetAccount asset) =>
-        kind.value == null || asset.kind == kind.value;
+    // 자산 목록을 거르는 카테고리 id. null이면 전체를 카테고리별로 나눠 보여 줍니다.
+    final tab = useState<String?>(null);
     final ledger = ref.watch(ledgerProvider);
     final today = ref.watch(todayProvider);
 
@@ -73,11 +75,69 @@ class SettingsScreen extends HookConsumerWidget {
       }
     }
 
-    Future<void> reorderAsset(LedgerBook book, int from, int to) async {
+    Future<void> addCategory() async {
+      final added = await showAppSheet<AssetCategory>(
+        context,
+        title: 'settings.asset_category_add'.tr(),
+        child: const AssetCategoryAddSheet(),
+      );
+      if (added != null) {
+        tab.value = added.id;
+      }
+    }
+
+    Future<void> deleteCategory(AssetCategory category) async {
+      final confirmed = await confirmDelete(
+        context,
+        message: 'settings.asset_category_delete_confirm'.tr(
+          args: [category.label],
+        ),
+        confirmLabel: 'common.delete'.tr(),
+        cancelLabel: 'common.cancel'.tr(),
+      );
+      if (!confirmed) {
+        return;
+      }
+      var message = 'common.delete_failed'.tr();
+      try {
+        if (await ref
+            .read(ledgerProvider.notifier)
+            .deleteAssetCategory(category.id)) {
+          if (tab.value == category.id) {
+            tab.value = null;
+          }
+          return;
+        }
+        message = 'settings.asset_category_in_use'.tr();
+      } on Object {
+        // 아래에서 실패를 알립니다.
+      }
+      if (context.mounted) {
+        await showNotice(
+          context,
+          message: message,
+          closeLabel: 'common.close'.tr(),
+        );
+      }
+    }
+
+    Future<void> reorderAsset(
+      LedgerBook book,
+      AssetCategory category,
+      int from,
+      int to,
+    ) async {
       try {
         await ref
             .read(ledgerProvider.notifier)
-            .reorderAssets(moveAsset(book.assets, inTab, from, to));
+            .reorderAssets(
+              moveAsset(
+                book.assets,
+                (asset) => asset.category == category,
+                from,
+                to,
+              ),
+            );
       } on Object {
         if (context.mounted) {
           await showNotice(
@@ -102,6 +162,19 @@ class SettingsScreen extends HookConsumerWidget {
             for (final asset in book.assets)
               if (asset.monthlyBudget > 0) asset,
           ];
+          final categories = book.allAssetCategories;
+          // 카테고리마다 자산을 모읍니다. 비어 있는 카테고리는 보여 주지 않습니다.
+          final groups = [
+            for (final category in categories)
+              if (tab.value == null || tab.value == category.id)
+                (
+                  category,
+                  [
+                    for (final asset in book.assets)
+                      if (asset.category == category) asset,
+                  ],
+                ),
+          ].where((group) => group.$2.isNotEmpty).toList();
           return AppContentWidth(
             child: CustomScrollView(
               slivers: [
@@ -216,30 +289,38 @@ class SettingsScreen extends HookConsumerWidget {
                         monthlyChange: totalsOf(thisMonth).net,
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      if (book.assets.isNotEmpty) ...[
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            AppFilterChip(
+                              label: 'settings.asset_tab_all'.tr(),
+                              selected: tab.value == null,
+                              onTap: () => tab.value = null,
+                            ),
+                            for (final item in categories) ...[
+                              const SizedBox(width: AppSpacing.sm),
                               AppFilterChip(
-                                label: 'settings.asset_tab_all'.tr(),
-                                selected: kind.value == null,
-                                onTap: () => kind.value = null,
+                                label: item.label,
+                                selected: item.id == tab.value,
+                                onTap: () => tab.value = item.id,
+                                onLongPress: item.isCustom
+                                    ? () => deleteCategory(item)
+                                    : null,
                               ),
-                              for (final item in AssetKind.values) ...[
-                                const SizedBox(width: AppSpacing.sm),
-                                AppFilterChip(
-                                  label: item.label,
-                                  selected: item == kind.value,
-                                  onTap: () => kind.value = item,
-                                ),
-                              ],
                             ],
-                          ),
+                            const SizedBox(width: AppSpacing.sm),
+                            AppFilterChip(
+                              label: 'settings.asset_category_add'.tr(),
+                              icon: Icons.add,
+                              selected: false,
+                              onTap: addCategory,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                      if (!book.assets.any(inTab))
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (groups.isEmpty)
                         AppCard(
                           child: Text(
                             book.assets.isEmpty
@@ -254,30 +335,143 @@ class SettingsScreen extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                if (book.assets.any(inTab))
+                for (final (category, assets) in groups) ...[
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.gutter,
+                      AppSpacing.sm,
+                      AppSpacing.gutter,
+                      AppSpacing.sm,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _GroupHeader(category: category, assets: assets),
+                    ),
+                  ),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.gutter,
                       0,
                       AppSpacing.gutter,
-                      AppSpacing.gutter,
+                      AppSpacing.lg,
                     ),
                     sliver: AssetReorderableList(
-                      assets: book.assets.where(inTab).toList(),
-                      onTap: editAsset,
+                      assets: assets,
+                      onTap: (asset) => Navigator.of(
+                        context,
+                      ).push(EntryScreen.route(assetId: asset.id)),
+                      onLongPress: (asset) => showAppSheet<void>(
+                        context,
+                        title: asset.name,
+                        child: _AssetActionSheet(
+                          onEdit: () => editAsset(asset),
+                          onDelete: () => deleteAsset(asset),
+                        ),
+                      ),
                       onDelete: deleteAsset,
-                      onReorder: (from, to) => reorderAsset(book, from, to),
+                      onReorder: (from, to) =>
+                          reorderAsset(book, category, from, to),
                     ),
-                  )
-                else
-                  const SliverPadding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.gutter),
                   ),
+                ],
+                const SliverPadding(
+                  padding: EdgeInsets.only(bottom: AppSpacing.gutter),
+                ),
               ],
             ),
           );
         },
       ),
+    );
+  }
+}
+
+/// 자산 카테고리 묶음의 머리줄. 이름과 그 카테고리 자산의 합계를 적습니다.
+/// 자산 줄을 꾹 눌렀을 때 수정과 삭제 중 하나를 고르는 시트
+class _AssetActionSheet extends StatelessWidget {
+  const _AssetActionSheet({required this.onEdit, required this.onDelete});
+
+  final VoidCallback onEdit;
+
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    Widget action(IconData icon, String label, Color color, VoidCallback run) =>
+        AppTapRow(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () {
+            Navigator.of(context).pop();
+            run();
+          },
+          child: SizedBox(
+            height: AppLayout.minTouchTarget + AppSpacing.sm,
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: color),
+                const SizedBox(width: AppSpacing.md),
+                Text(label, style: AppTypography.bodyLg.copyWith(color: color)),
+              ],
+            ),
+          ),
+        );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        action(
+          Icons.edit_outlined,
+          'settings.asset_edit'.tr(),
+          colors.textPrimary,
+          onEdit,
+        ),
+        action(
+          Icons.delete_outline,
+          'settings.asset_delete'.tr(),
+          colors.error,
+          onDelete,
+        ),
+      ],
+    );
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.category, required this.assets});
+
+  final AssetCategory category;
+
+  final List<AssetAccount> assets;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      children: [
+        Icon(category.icon, size: 18, color: colors.textSecondary),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            'settings.asset_group'.tr(
+              args: [category.label, '${assets.length}'],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelMd.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Text(
+          category.kind.countsTowardNetWorth
+              ? wonLabel(assetTotal(assets))
+              : 'settings.asset_group_due'.tr(
+                  args: [wonLabel(assetTotal(assets))],
+                ),
+          style: AppTypography.amountMd.copyWith(color: colors.textSecondary),
+        ),
+      ],
     );
   }
 }

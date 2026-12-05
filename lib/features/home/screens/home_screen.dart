@@ -9,6 +9,7 @@ import 'package:money_diary/features/home/widgets/monthly_status_card.dart';
 import 'package:money_diary/features/home/widgets/quick_action_row.dart';
 import 'package:money_diary/features/home/widgets/recent_entries_section.dart';
 import 'package:money_diary/features/home/widgets/upcoming_recurring_tile.dart';
+import 'package:money_diary/features/projects/screens/projects_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
@@ -100,9 +101,8 @@ class HomeScreen extends ConsumerWidget {
                     project: project,
                     spent: projectSpent(book.entries, project.id),
                     today: today,
-                    onTap: () => ref
-                        .read(mainTabProvider.notifier)
-                        .select(MainTab.projects),
+                    onTap: () =>
+                        Navigator.of(context).push(ProjectsScreen.route()),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.sm),

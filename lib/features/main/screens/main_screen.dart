@@ -3,7 +3,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/features/history/screens/history_screen.dart';
 import 'package:money_diary/features/home/screens/home_screen.dart';
-import 'package:money_diary/features/projects/screens/projects_screen.dart';
 import 'package:money_diary/features/report/screens/report_screen.dart';
 import 'package:money_diary/features/settings/screens/settings_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
@@ -45,7 +44,6 @@ class MainScreen extends HookConsumerWidget {
                   MainTab.home => const HomeScreen(),
                   MainTab.history => const HistoryScreen(),
                   MainTab.report => const ReportScreen(),
-                  MainTab.projects => const ProjectsScreen(),
                   MainTab.settings => const SettingsScreen(),
                 },
             ],

@@ -38,7 +38,6 @@
     "home": "Home",
     "history": "History",
     "report": "Report",
-    "projects": "Projects",
     "settings": "Settings"
   },
   "category": {
@@ -212,6 +211,7 @@
     "empty": "No expenses recorded this month.",
     "project_empty": "No project expenses this month.",
     "project_caption": "{} of spending · {} of budget",
+    "manage_projects": "Manage projects",
     "comment_title": "This month's note",
     "comment_top_category": "{category} is your biggest expense at {amount}, {percent} of the total.",
     "see_history": "View expenses"
@@ -229,7 +229,7 @@
     "vs_last_month": "vs last month {amount} ({percent})",
     "assets_empty": "No accounts yet. Add an account or card first.",
     "asset_tab_all": "All",
-    "asset_tab_empty": "No accounts of this kind yet.",
+    "asset_tab_empty": "No accounts in this category yet.",
     "asset_reorder": "Reorder",
     "asset_add": "Add account",
     "asset_edit": "Edit account",
@@ -241,9 +241,19 @@
     "asset_delete": "Delete this account",
     "asset_delete_confirm": "Delete '{}'? This can't be undone.",
     "asset_in_use": "This account has records, so it can't be deleted.",
+    "asset_group": "{} ({})",
+    "asset_group_due": "Due {}",
+    "asset_category_add": "Add category",
+    "asset_category_name": "Category name",
+    "asset_category_name_required": "Please enter a name.",
+    "asset_category_duplicate": "This category already exists.",
+    "asset_category_kind_hint": "The icon and how the balance is counted follow the type you pick.",
+    "asset_category_delete_confirm": "Delete the '{}' category?",
+    "asset_category_in_use": "This category still has assets. Move them to another category first.",
     "save_failed": "Couldn't save. Please try again."
   },
   "project": {
+    "title": "Projects",
     "active": "Active",
     "used": "Used {}",
     "remaining": "Left {}",

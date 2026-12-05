@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -19,6 +20,7 @@ class LedgerRepository {
   static const _assets = 'ledger_assets';
   static const _projects = 'ledger_projects';
   static const _categories = 'ledger_categories';
+  static const _assetCategories = 'ledger_asset_categories';
   static const _settings = 'ledger_settings';
   static const _monthlyBudget = 'monthlyBudget';
   static const _initialized = 'initialized';
@@ -61,6 +63,9 @@ class LedgerRepository {
       categories: rows(
         await _box(_categories),
       ).map(LedgerCategory.fromJson).toList(),
+      assetCategories: rows(
+        await _box(_assetCategories),
+      ).map(AssetCategory.fromJson).toList(),
       monthlyBudget: settings.get(_monthlyBudget) as int? ?? 0,
     );
   }
@@ -78,6 +83,11 @@ class LedgerRepository {
     await categories.clear();
     await categories.putAll({
       for (final c in book.categories) c.id: c.toJson(),
+    });
+    final assetCategories = await _box(_assetCategories);
+    await assetCategories.clear();
+    await assetCategories.putAll({
+      for (final c in book.assetCategories) c.id: c.toJson(),
     });
     await entries.putAll({for (final e in book.entries) e.id: e.toJson()});
     await assets.putAll({for (final a in book.assets) a.id: a.toJson()});
@@ -153,6 +163,16 @@ class LedgerRepository {
   /// 사용자가 더한 카테고리 하나를 지웁니다.
   Future<void> deleteCategory(String id) async {
     await (await _box(_categories)).delete(id);
+  }
+
+  /// 사용자가 더한 자산 카테고리 하나를 저장합니다.
+  Future<void> saveAssetCategory(AssetCategory category) async {
+    await (await _box(_assetCategories)).put(category.id, category.toJson());
+  }
+
+  /// 사용자가 더한 자산 카테고리 하나를 지웁니다.
+  Future<void> deleteAssetCategory(String id) async {
+    await (await _box(_assetCategories)).delete(id);
   }
 
   /// 한 달 지출 예산과, 자산별 예산이 바뀐 자산을 함께 저장합니다.

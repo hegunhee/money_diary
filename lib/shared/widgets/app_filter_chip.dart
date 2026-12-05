@@ -11,6 +11,7 @@ class AppFilterChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.icon,
+    this.onLongPress,
     super.key,
   });
 
@@ -21,6 +22,8 @@ class AppFilterChip extends StatelessWidget {
   final VoidCallback onTap;
 
   final IconData? icon;
+
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,7 @@ class AppFilterChip extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(AppRadius.full),
           child: ConstrainedBox(
             constraints: const BoxConstraints(

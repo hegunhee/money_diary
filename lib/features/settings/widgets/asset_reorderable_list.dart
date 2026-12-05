@@ -16,6 +16,7 @@ class AssetReorderableList extends StatelessWidget {
   const AssetReorderableList({
     required this.assets,
     required this.onTap,
+    required this.onLongPress,
     required this.onDelete,
     required this.onReorder,
     super.key,
@@ -23,7 +24,11 @@ class AssetReorderableList extends StatelessWidget {
 
   final List<AssetAccount> assets;
 
+  /// 줄을 눌렀을 때 불립니다. 그 자산으로 거래를 적습니다.
   final ValueChanged<AssetAccount> onTap;
+
+  /// 줄을 꾹 눌렀을 때 불립니다. 자산을 고칩니다.
+  final ValueChanged<AssetAccount> onLongPress;
 
   /// 줄을 왼쪽으로 밀었을 때 불립니다. 지울지 묻는 것은 받는 쪽이 합니다.
   final ValueChanged<AssetAccount> onDelete;
@@ -102,6 +107,7 @@ class AssetReorderableList extends StatelessWidget {
                     color: colors.surface,
                     child: AppTapRow(
                       onTap: () => onTap(asset),
+                      onLongPress: () => onLongPress(asset),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
@@ -121,7 +127,7 @@ class AssetReorderableList extends StatelessWidget {
                               child: SizedBox.square(
                                 dimension: 40,
                                 child: Icon(
-                                  asset.kind.icon,
+                                  asset.category.icon,
                                   size: 20,
                                   color: colors.primary,
                                 ),
@@ -143,9 +149,9 @@ class AssetReorderableList extends StatelessWidget {
                                   ),
                                   Text(
                                     asset.kind.countsTowardNetWorth
-                                        ? asset.kind.label
+                                        ? asset.category.label
                                         : 'settings.asset_due_caption'.tr(
-                                            args: [asset.kind.label],
+                                            args: [asset.category.label],
                                           ),
                                     style: AppTypography.bodySm.copyWith(
                                       color: colors.textSecondary,

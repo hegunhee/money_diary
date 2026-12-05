@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/won_format.dart';
@@ -75,4 +76,11 @@ extension AssetKindLabel on AssetKind {
     AssetKind.creditCard => Icons.credit_card,
     AssetKind.pay => Icons.account_balance_wallet_outlined,
   };
+}
+
+/// 자산 카테고리의 이름과 아이콘. 사용자가 더한 카테고리는 따르는 종류의 아이콘을 씁니다.
+extension AssetCategoryLabel on AssetCategory {
+  String get label => customName ?? kind.label;
+
+  IconData get icon => kind.icon;
 }
