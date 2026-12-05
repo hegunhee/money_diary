@@ -22,6 +22,10 @@ import 'package:money_diary/shared/widgets/project_card.dart';
 class ProjectsScreen extends ConsumerWidget {
   const ProjectsScreen({super.key});
 
+  /// 분석의 프로젝트별 탭이나 홈의 프로젝트 카드에서 여는 화면
+  static Route<void> route() =>
+      MaterialPageRoute(builder: (_) => const ProjectsScreen());
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
@@ -58,6 +62,12 @@ class ProjectsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'project.title'.tr(),
+          style: AppTypography.headlineMd.copyWith(color: colors.textPrimary),
+        ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: edit,
         backgroundColor: colors.primary,

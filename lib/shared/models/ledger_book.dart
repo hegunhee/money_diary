@@ -1,4 +1,5 @@
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/project.dart';
@@ -10,6 +11,7 @@ class LedgerBook {
     this.assets = const [],
     this.projects = const [],
     this.categories = const [],
+    this.assetCategories = const [],
     this.monthlyBudget = 0,
   });
 
@@ -22,6 +24,9 @@ class LedgerBook {
   /// 사용자가 더한 카테고리. 기본 카테고리는 들어 있지 않습니다.
   final List<LedgerCategory> categories;
 
+  /// 사용자가 더한 자산 카테고리. 기본 카테고리는 들어 있지 않습니다.
+  final List<AssetCategory> assetCategories;
+
   /// 한 달 지출 예산(원). 정하지 않았으면 0입니다.
   final int monthlyBudget;
 
@@ -30,12 +35,14 @@ class LedgerBook {
     List<AssetAccount>? assets,
     List<Project>? projects,
     List<LedgerCategory>? categories,
+    List<AssetCategory>? assetCategories,
     int? monthlyBudget,
   }) => LedgerBook(
     entries: entries ?? this.entries,
     assets: assets ?? this.assets,
     projects: projects ?? this.projects,
     categories: categories ?? this.categories,
+    assetCategories: assetCategories ?? this.assetCategories,
     monthlyBudget: monthlyBudget ?? this.monthlyBudget,
   );
 
@@ -44,6 +51,20 @@ class LedgerBook {
     for (final category in [...LedgerCategory.builtIns, ...categories])
       if (category.type == type) category,
   ];
+
+  /// 자산을 묶어 보는 카테고리. 기본 카테고리 뒤에 사용자가 더한 것이 옵니다.
+  ///
+  /// 지워진 카테고리에 묶인 자산이 남아 있으면 그 카테고리도 맨 뒤에 둡니다.
+  List<AssetCategory> get allAssetCategories {
+    final known = [...AssetCategory.builtIns, ...assetCategories];
+    return [
+      ...known,
+      ...{
+        for (final asset in assets)
+          if (!known.contains(asset.category)) asset.category,
+      },
+    ];
+  }
 
   AssetAccount? assetById(String? id) {
     for (final asset in assets) {

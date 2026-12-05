@@ -30,6 +30,7 @@ import 'package:money_diary/shared/widgets/inline_error_text.dart';
 class EntryScreen extends HookConsumerWidget {
   const EntryScreen({
     this.initialType = EntryType.expense,
+    this.initialAssetId,
     this.entry,
     super.key,
   });
@@ -37,16 +38,21 @@ class EntryScreen extends HookConsumerWidget {
   /// 처음 골라져 있는 거래 종류
   final EntryType initialType;
 
+  /// 새 거래에 처음 골라져 있는 자산 id. null이면 첫 자산을 고릅니다.
+  final String? initialAssetId;
+
   /// 고칠 거래. null이면 새 거래를 만듭니다.
   final LedgerEntry? entry;
 
   /// 아래에서 올라오는 전체 화면으로 여는 route
   static Route<void> route({
     EntryType type = EntryType.expense,
+    String? assetId,
     LedgerEntry? entry,
   }) => MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => EntryScreen(initialType: type, entry: entry),
+    builder: (_) =>
+        EntryScreen(initialType: type, initialAssetId: assetId, entry: entry),
   );
 
   @override
@@ -62,7 +68,7 @@ class EntryScreen extends HookConsumerWidget {
     final occurredAt = useState<DateTime>(
       editing?.occurredAt ?? ref.read(todayProvider),
     );
-    final assetId = useState(editing?.assetId);
+    final assetId = useState(editing?.assetId ?? initialAssetId);
     final toAssetId = useState(editing?.toAssetId);
     final category = useState(editing?.category ?? LedgerCategory.food);
     final projectId = useState(editing?.projectId);

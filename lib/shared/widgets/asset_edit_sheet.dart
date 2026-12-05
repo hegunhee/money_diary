@@ -5,12 +5,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/util/won_input.dart';
 import 'package:money_diary/shared/widgets/app_fill_button.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
+import 'package:money_diary/shared/widgets/asset_category_add_sheet.dart';
 import 'package:money_diary/shared/widgets/inline_error_text.dart';
 
 /// 자산을 더하거나 고치는 시트. [asset]이 null이면 새 자산을 만듭니다.
@@ -28,7 +30,12 @@ class AssetEditSheet extends HookConsumerWidget {
           ? ''
           : formatWon(editing.balance),
     );
-    final kind = useState(editing?.kind ?? AssetKind.bank);
+    final category = useState(
+      editing?.category ?? AssetCategory.of(AssetKind.bank),
+    );
+    final categories =
+        ref.watch(ledgerProvider).value?.allAssetCategories ??
+        AssetCategory.builtIns;
     final error = useState<String?>(null);
     final busy = useState(false);
 
@@ -65,12 +72,24 @@ class AssetEditSheet extends HookConsumerWidget {
                   editing?.id ??
                   'asset-${DateTime.now().microsecondsSinceEpoch}',
               name: name.text.trim(),
-              kind: kind.value,
+              kind: category.value.kind,
+              customCategory: category.value.isCustom ? category.value : null,
               balance: parseWon(balance.text),
               monthlyBudget: editing?.monthlyBudget ?? 0,
             ),
           );
       return null;
+    }
+
+    Future<void> addCategory() async {
+      final added = await showAppSheet<AssetCategory>(
+        context,
+        title: 'settings.asset_category_add'.tr(),
+        child: const AssetCategoryAddSheet(),
+      );
+      if (added != null) {
+        category.value = added;
+      }
     }
 
     Future<void> delete() async {
@@ -108,13 +127,19 @@ class AssetEditSheet extends HookConsumerWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: [
-            for (final item in AssetKind.values)
+            for (final item in categories)
               AppFilterChip(
                 label: item.label,
                 icon: item.icon,
-                selected: item == kind.value,
-                onTap: () => kind.value = item,
+                selected: item == category.value,
+                onTap: () => category.value = item,
               ),
+            AppFilterChip(
+              label: 'settings.asset_category_add'.tr(),
+              icon: Icons.add,
+              selected: false,
+              onTap: addCategory,
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -124,7 +149,7 @@ class AssetEditSheet extends HookConsumerWidget {
           inputFormatters: [WonInputFormatter()],
           decoration: appInputDecoration(
             context,
-            label: kind.value.countsTowardNetWorth
+            label: category.value.kind.countsTowardNetWorth
                 ? 'settings.asset_balance'.tr()
                 : 'settings.asset_due'.tr(),
             prefix: '₩ ',

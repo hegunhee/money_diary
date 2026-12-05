@@ -11,9 +11,6 @@ enum MainTab {
   /// 분석
   report,
 
-  /// 프로젝트
-  projects,
-
   /// 설정
   settings,
 }

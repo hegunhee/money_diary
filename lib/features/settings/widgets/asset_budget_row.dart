@@ -25,7 +25,7 @@ class AssetBudgetRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(asset.kind.icon, size: 18, color: colors.textSecondary),
+            Icon(asset.category.icon, size: 18, color: colors.textSecondary),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(

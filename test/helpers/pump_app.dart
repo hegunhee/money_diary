@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_theme.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -75,6 +76,12 @@ class FakeLedgerRepository implements LedgerRepository {
 
   @override
   Future<void> deleteCategory(String id) async {}
+
+  @override
+  Future<void> saveAssetCategory(AssetCategory category) async {}
+
+  @override
+  Future<void> deleteAssetCategory(String id) async {}
 
   @override
   Future<void> saveBudgets(

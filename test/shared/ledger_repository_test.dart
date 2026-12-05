@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
@@ -99,5 +101,33 @@ void main() {
     expect(book.assetById('cash')!.monthlyBudget, 300000);
     expect(book.assetById('cash')!.balance, cash.balance);
     expect(book.monthlyBudget, 2000000);
+  });
+
+  test('자산에 붙인 자산 카테고리는 다시 열어도 남고, 카테고리를 지워도 자산은 이름으로 묶인다', () async {
+    final repository = LedgerRepository();
+    await repository.replace(buildSampleLedger(DateTime(2026, 3, 18)));
+    const category = AssetCategory(
+      id: 'custom-emergency',
+      kind: AssetKind.bank,
+      customName: '비상금',
+    );
+    await repository.saveAssetCategory(category);
+    await repository.saveAsset(
+      const AssetAccount(
+        id: 'emergency',
+        name: '비상금 통장',
+        kind: AssetKind.bank,
+        balance: 1000,
+        customCategory: category,
+      ),
+    );
+    await repository.deleteAssetCategory(category.id);
+    await Hive.close();
+    Hive.init(directory.path);
+
+    final book = await LedgerRepository().load();
+    expect(book.assetCategories, isEmpty);
+    expect(book.assetById('emergency')!.category.customName, '비상금');
+    expect(book.allAssetCategories.last, category);
   });
 }

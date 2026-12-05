@@ -10,7 +10,7 @@ import 'package:money_diary/shared/widgets/app_tap_row.dart';
 
 /// 자산 한 줄의 보조 설명 (종류 · 잔액 또는 결제 예정 금액)
 String assetCaption(AssetAccount asset) => [
-  asset.kind.label,
+  asset.category.label,
   if (asset.kind.countsTowardNetWorth)
     'entry.asset_balance'.tr(args: [wonLabel(asset.balance)])
   else
@@ -116,7 +116,7 @@ class _AssetRow extends StatelessWidget {
             ),
             child: SizedBox.square(
               dimension: 44,
-              child: Icon(asset.kind.icon, size: 22, color: colors.primary),
+              child: Icon(asset.category.icon, size: 22, color: colors.primary),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

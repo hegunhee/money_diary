@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -204,6 +205,43 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
         categories: [...book.categories.where((c) => c.id != id)],
       ),
     );
+  }
+
+  /// 자산 카테고리를 더합니다. 같은 이름이 이미 있으면 더하지 않고 null을 돌려줍니다.
+  Future<AssetCategory?> addAssetCategory(String name, AssetKind kind) async {
+    final book = await future;
+    final taken = book.allAssetCategories.any(
+      (category) => category.label == name,
+    );
+    if (taken) {
+      return null;
+    }
+    final category = AssetCategory(
+      id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+      kind: kind,
+      customName: name,
+    );
+    await ref.read(ledgerRepositoryProvider).saveAssetCategory(category);
+    state = AsyncData(
+      book.copyWith(assetCategories: [...book.assetCategories, category]),
+    );
+    return category;
+  }
+
+  /// 사용자가 더한 자산 카테고리를 지웁니다. 그 카테고리에 묶인 자산이 있으면 지우지 않고
+  /// false를 돌려줍니다.
+  Future<bool> deleteAssetCategory(String id) async {
+    final book = await future;
+    if (book.assets.any((asset) => asset.category.id == id)) {
+      return false;
+    }
+    await ref.read(ledgerRepositoryProvider).deleteAssetCategory(id);
+    state = AsyncData(
+      book.copyWith(
+        assetCategories: [...book.assetCategories.where((c) => c.id != id)],
+      ),
+    );
+    return true;
   }
 
   /// 한 달 지출 예산과 자산별 예산을 바꿉니다. [assetBudgets]는 자산 id별 예산이고,
