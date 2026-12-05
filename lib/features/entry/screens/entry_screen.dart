@@ -87,13 +87,22 @@ class EntryScreen extends HookConsumerWidget {
     }
     final isTransfer = type.value == EntryType.transfer;
     final accent = entryTypeColor(colors, type.value);
-    final asset = book.assetById(assetId.value) ?? book.assets.firstOrNull;
+    final asset =
+        book.assetById(assetId.value) ?? book.visibleAssets.firstOrNull;
     // 보내는 자산과 같은 자산으로는 보낼 수 없어, 같으면 고르지 않은 것으로 봅니다.
     final toAsset = toAssetId.value == asset?.id
         ? null
         : book.assetById(toAssetId.value);
+    // 지운 자산은 고를 수 없지만, 그 자산으로 적은 거래를 고칠 때는 그대로 둡니다.
+    final pickableAssets = [
+      ...book.visibleAssets,
+      if (asset != null && asset.isHidden) asset,
+    ];
     final receivableAssets = [
-      for (final other in book.assets)
+      for (final other in [
+        ...book.visibleAssets,
+        if (toAsset != null && toAsset.isHidden) toAsset,
+      ])
         if (other.id != asset?.id) other,
     ];
     final editingCategory = editing?.category;
@@ -433,11 +442,11 @@ class EntryScreen extends HookConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AssetPickerTile(
-                    assets: book.assets,
+                    assets: pickableAssets,
                     selected: asset,
                     onChanged: (value) => assetId.value = value.id,
                   ),
-                  if (book.assets.isEmpty)
+                  if (book.visibleAssets.isEmpty)
                     Text(
                       'entry.asset_empty'.tr(),
                       style: AppTypography.bodySm.copyWith(

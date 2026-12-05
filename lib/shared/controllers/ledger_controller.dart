@@ -131,20 +131,22 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
     }
   }
 
-  /// 자산을 지웁니다. 그 자산을 쓴 거래가 있으면 지우지 않고 false를 돌려줍니다.
-  Future<bool> deleteAsset(String id) async {
+  /// 자산을 지웁니다. 그 자산을 쓴 거래가 있으면 거래가 자산 이름을 잃지 않도록 실제로
+  /// 지우지 않고 숨깁니다.
+  Future<void> deleteAsset(String id) async {
     final book = await future;
     final inUse = book.entries.any(
       (entry) => entry.assetId == id || entry.toAssetId == id,
     );
-    if (inUse) {
-      return false;
+    final asset = book.assetById(id);
+    if (inUse && asset != null) {
+      await saveAsset(asset.asHidden());
+      return;
     }
     await ref.read(ledgerRepositoryProvider).deleteAsset(id);
     state = AsyncData(
       book.copyWith(assets: [...book.assets.where((a) => a.id != id)]),
     );
-    return true;
   }
 
   /// 프로젝트를 더하거나 고칩니다.
@@ -228,11 +230,11 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
     return category;
   }
 
-  /// 사용자가 더한 자산 카테고리를 지웁니다. 그 카테고리에 묶인 자산이 있으면 지우지 않고
+  /// 사용자가 더한 자산 카테고리를 지웁니다. 그 카테고리에 보이는 자산이 있으면 지우지 않고
   /// false를 돌려줍니다.
   Future<bool> deleteAssetCategory(String id) async {
     final book = await future;
-    if (book.assets.any((asset) => asset.category.id == id)) {
+    if (book.visibleAssets.any((asset) => asset.category.id == id)) {
       return false;
     }
     await ref.read(ledgerRepositoryProvider).deleteAssetCategory(id);
