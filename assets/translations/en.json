@@ -36,9 +36,8 @@
   },
   "nav": {
     "home": "Home",
-    "history": "History",
-    "report": "Report",
-    "settings": "Settings"
+    "assets": "Assets",
+    "report": "Report"
   },
   "category": {
     "food": "Food",
@@ -64,7 +63,8 @@
     "transfer_badge": "Transfer",
     "recurring_badge": "Recurring",
     "asset_move": "Transfer",
-    "delete_confirm": "Delete '{title}' {amount}? Account balances will be restored too."
+    "delete_confirm": "Delete '{title}' {amount}? Account balances will be restored too.",
+    "transfer_count": "({} transfers)"
   },
   "home": {
     "month_status": "Month {}",
@@ -85,29 +85,6 @@
     "month_entries_title": "Records for month {month}",
     "empty_title": "No records yet",
     "empty_description": "Your spending will show up here once you add it."
-  },
-  "history": {
-    "income": "Income",
-    "expense": "Expenses",
-    "balance": "Balance",
-    "budget_usage": "Budget used {}",
-    "budget_left": "Budget left {}",
-    "budget_over": "Over budget {}",
-    "filter": {
-      "all": "All",
-      "expense": "Expenses",
-      "income": "Income",
-      "transfer": "Transfers",
-      "project": "Projects"
-    },
-    "sort_newest": "Newest first",
-    "sort_oldest": "Oldest first",
-    "count": "{} records",
-    "transfer_count": "({} transfers)",
-    "empty": "No records match this filter.",
-    "streak_title": "{}-day recording streak!",
-    "streak_description": "The more you record, the clearer your spending gets.",
-    "write": "Add record"
   },
   "entry": {
     "title": "Add record",
@@ -213,9 +190,9 @@
     "manage_projects": "Manage projects",
     "comment_title": "This month's note",
     "comment_top_category": "{category} is your biggest expense at {amount}, {percent} of the total.",
-    "see_history": "View expenses"
+    "share_empty": "No records for this month."
   },
-  "settings": {
+  "assets": {
     "budget": "Monthly spending budget",
     "budget_unset": "Not set",
     "budget_hint": "Leave it empty and save to turn the budget off.",

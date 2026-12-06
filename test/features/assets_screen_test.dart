@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:money_diary/features/settings/screens/settings_screen.dart';
+import 'package:money_diary/features/assets/screens/assets_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
@@ -15,7 +15,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pumpApp(tester, const SettingsScreen());
+    await pumpApp(tester, const AssetsScreen());
     expect(find.text('18,450,200'), findsOneWidget);
 
     await tester.tap(find.text('자산 추가'));
@@ -38,9 +38,9 @@ void main() {
     tester.view.physicalSize = const Size(430, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pumpApp(tester, const SettingsScreen());
+    await pumpApp(tester, const AssetsScreen());
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SettingsScreen)),
+      tester.element(find.byType(AssetsScreen)),
     );
     LedgerBook book() => container.read(ledgerProvider).value!;
     final toss = book().assets.singleWhere((a) => a.name == '토스뱅크');
@@ -76,7 +76,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pumpApp(tester, const SettingsScreen());
+    await pumpApp(tester, const AssetsScreen());
 
     await tester.tap(find.widgetWithText(AppFilterChip, '투자·청약'));
     await tester.pumpAndSettle();
@@ -97,7 +97,7 @@ void main() {
       tester.view.physicalSize = const Size(430, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await pumpApp(tester, const SettingsScreen());
+      await pumpApp(tester, const AssetsScreen());
 
       await tester.tap(find.text('자산 추가'));
       await tester.pumpAndSettle();
@@ -134,7 +134,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final repository = await pumpApp(tester, const SettingsScreen());
+    final repository = await pumpApp(tester, const AssetsScreen());
 
     await tester.drag(find.text('주택청약'), const Offset(-360, 0));
     await tester.pumpAndSettle();
@@ -155,7 +155,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final repository = await pumpApp(tester, const SettingsScreen());
+    final repository = await pumpApp(tester, const AssetsScreen());
 
     await tester.tap(find.text('한 달 지출 예산'));
     await tester.pumpAndSettle();

@@ -5,14 +5,11 @@ enum MainTab {
   /// 홈
   home,
 
-  /// 내역
-  history,
+  /// 자산 — 한 달 예산과 자산 목록
+  assets,
 
   /// 분석
   report,
-
-  /// 설정
-  settings,
 }
 
 /// 선택된 하단 탭 Provider
@@ -20,7 +17,7 @@ final mainTabProvider = NotifierProvider<MainTabController, MainTab>(
   MainTabController.new,
 );
 
-/// 하단 탭 선택을 관리하는 컨트롤러. 홈의 총 수입·총 지출처럼 다른 화면에서도 탭을 옮깁니다.
+/// 하단 탭 선택을 관리하는 컨트롤러. 뒤로 가기처럼 다른 곳에서도 탭을 옮깁니다.
 class MainTabController extends Notifier<MainTab> {
   @override
   MainTab build() => MainTab.home;

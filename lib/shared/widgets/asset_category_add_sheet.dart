@@ -32,7 +32,7 @@ class AssetCategoryAddSheet extends HookConsumerWidget {
     Future<void> save() async {
       final text = name.text.trim();
       if (text.isEmpty) {
-        error.value = 'settings.asset_category_name_required'.tr();
+        error.value = 'assets.asset_category_name_required'.tr();
         return;
       }
       busy.value = true;
@@ -45,14 +45,14 @@ class AssetCategoryAddSheet extends HookConsumerWidget {
         }
         if (added == null) {
           busy.value = false;
-          error.value = 'settings.asset_category_duplicate'.tr();
+          error.value = 'assets.asset_category_duplicate'.tr();
         } else {
           Navigator.of(context).pop<AssetCategory>(added);
         }
       } on Object {
         if (context.mounted) {
           busy.value = false;
-          error.value = 'settings.save_failed'.tr();
+          error.value = 'assets.save_failed'.tr();
         }
       }
     }
@@ -69,11 +69,11 @@ class AssetCategoryAddSheet extends HookConsumerWidget {
           onSubmitted: (_) => save(),
           decoration: appInputDecoration(
             context,
-            label: 'settings.asset_category_name'.tr(),
+            label: 'assets.asset_category_name'.tr(),
           ),
         ),
         Text(
-          'settings.asset_category_kind_hint'.tr(),
+          'assets.asset_category_kind_hint'.tr(),
           style: AppTypography.bodySm.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.sm),
