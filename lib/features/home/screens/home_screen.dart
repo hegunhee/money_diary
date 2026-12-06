@@ -5,9 +5,9 @@ import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
 import 'package:money_diary/features/history/controllers/history_filter_controller.dart';
 import 'package:money_diary/features/history/models/ledger_filter.dart';
+import 'package:money_diary/features/home/widgets/month_entries_section.dart';
 import 'package:money_diary/features/home/widgets/monthly_status_card.dart';
 import 'package:money_diary/features/home/widgets/quick_action_row.dart';
-import 'package:money_diary/features/home/widgets/recent_entries_section.dart';
 import 'package:money_diary/features/home/widgets/upcoming_recurring_tile.dart';
 import 'package:money_diary/features/projects/screens/projects_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
@@ -21,12 +21,9 @@ import 'package:money_diary/shared/widgets/entry_delete_dialog.dart';
 import 'package:money_diary/shared/widgets/month_selector.dart';
 import 'package:money_diary/shared/widgets/project_card.dart';
 
-/// 홈 대시보드 — 이번 달 현황과 남은 정기 거래, 진행 중인 프로젝트, 최근 거래
+/// 홈 대시보드 — 고른 달의 현황과 남은 정기 거래, 진행 중인 프로젝트, 그 달의 거래
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
-  /// 최근 거래로 보여 주는 날짜 수
-  static const _recentDays = 2;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,8 +103,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.sm),
-                RecentEntriesSection(
-                  days: groupByDay(entries).take(_recentDays).toList(),
+                MonthEntriesSection(
+                  month: month,
+                  days: groupByDay(entries),
                   book: book,
                   today: today,
                   onEntryTap: (entry) => Navigator.of(

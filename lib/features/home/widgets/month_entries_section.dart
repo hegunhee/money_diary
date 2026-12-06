@@ -12,9 +12,10 @@ import 'package:money_diary/shared/widgets/app_card.dart';
 import 'package:money_diary/shared/widgets/daily_net_text.dart';
 import 'package:money_diary/shared/widgets/ledger_entry_row.dart';
 
-/// 최근 며칠의 거래를 날짜별 카드로 보여 주는 구역
-class RecentEntriesSection extends StatelessWidget {
-  const RecentEntriesSection({
+/// 고른 달의 거래를 날짜별 카드로 보여 주는 구역
+class MonthEntriesSection extends StatelessWidget {
+  const MonthEntriesSection({
+    required this.month,
     required this.days,
     required this.book,
     required this.today,
@@ -24,7 +25,10 @@ class RecentEntriesSection extends StatelessWidget {
     super.key,
   });
 
-  /// 보여 줄 날짜 묶음. 최근 날짜가 먼저 옵니다.
+  /// 보고 있는 달
+  final DateTime month;
+
+  /// 그 달의 날짜 묶음. 최근 날짜가 먼저 옵니다.
   final List<DailyLedger> days;
 
   final LedgerBook book;
@@ -64,7 +68,9 @@ class RecentEntriesSection extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                'home.recent_title'.tr(),
+                'home.month_entries_title'.tr(
+                  namedArgs: {'month': '${month.month}'},
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.headlineSm.copyWith(

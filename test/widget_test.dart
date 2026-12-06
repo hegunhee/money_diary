@@ -56,6 +56,24 @@ void main() {
     );
   });
 
+  testWidgets('홈은 위에서 고른 달의 거래를 모두 보여 주고, 달을 옮기면 그 달의 거래로 바뀐다', (
+    tester,
+  ) async {
+    await pumpApp(tester, const MainScreen());
+
+    // 3월 1일 거래까지 보이고, 2월 25일 거래는 보이지 않습니다.
+    await tester.scrollUntilVisible(find.text('월세·관리비'), 300);
+    expect(find.text('3월 가계부 내역'), findsOneWidget);
+    expect(find.text('일본 항공권 발권'), findsNothing);
+
+    await tester.scrollUntilVisible(find.byTooltip('이전 달'), -300);
+    await tester.tap(find.byTooltip('이전 달'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('일본 항공권 발권'), 300);
+    expect(find.text('2월 가계부 내역'), findsOneWidget);
+    expect(find.text('월세·관리비'), findsNothing);
+  });
+
   testWidgets('기록이 없는 가계부도 홈이 열린다', (tester) async {
     await pumpApp(tester, const MainScreen(), book: const LedgerBook());
 
