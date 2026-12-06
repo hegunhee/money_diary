@@ -113,9 +113,6 @@ class HomeScreen extends ConsumerWidget {
                   ).push(EntryScreen.route(entry: entry)),
                   onEntryLongPress: (entry) =>
                       confirmDeleteEntry(context, ref, entry),
-                  onSeeAll: () => ref
-                      .read(mainTabProvider.notifier)
-                      .select(MainTab.history),
                 ),
               ],
             ),
