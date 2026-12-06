@@ -7,8 +7,8 @@ import '../helpers/pump_app.dart';
 import '../helpers/sample_ledger.dart';
 
 ShareEntriesScreen _expenses() => ShareEntriesScreen(
-  title: '총 지출',
-  matches: (entry) => entry.type == EntryType.expense,
+  titles: const ['총 지출'],
+  matchers: [(entry) => entry.type == EntryType.expense],
 );
 
 void main() {

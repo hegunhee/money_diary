@@ -11,6 +11,7 @@ import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
+import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -29,23 +30,31 @@ void main() {
     }
   });
 
-  testWidgets('홈에서 총 수입·총 지출을 누르면 그 종류의 거래만 모은 화면이 열리고, 뒤로 가면 홈으로 온다', (
-    tester,
-  ) async {
-    await pumpApp(tester, const MainScreen());
+  testWidgets(
+    '홈에서 총 수입을 누르면 수입만 모은 화면이 열리고, 칩이나 좌우로 밀어 지출과 오가며, 뒤로 가면 홈으로 온다',
+    (tester) async {
+      await pumpApp(tester, const MainScreen());
 
-    await tester.tap(find.text('총 수입'));
-    await tester.pumpAndSettle();
-    expect(find.text('주식회사 넥스트'), findsOneWidget);
-    expect(find.text('스타벅스 리저브'), findsNothing);
+      await tester.tap(find.text('총 수입'));
+      await tester.pumpAndSettle();
+      expect(find.text('주식회사 넥스트'), findsOneWidget);
+      expect(find.text('-2,184,500원'), findsNothing);
 
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('총 지출'));
-    await tester.pumpAndSettle();
-    expect(find.text('주식회사 넥스트'), findsNothing);
-    expect(find.text('-2,184,500원'), findsOneWidget);
-  });
+      await tester.tap(find.widgetWithText(AppFilterChip, '총 지출'));
+      await tester.pumpAndSettle();
+      expect(find.text('주식회사 넥스트'), findsNothing);
+      expect(find.text('-2,184,500원'), findsOneWidget);
+
+      await tester.fling(find.byType(ListView), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('주식회사 넥스트'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppFilterChip), findsNothing);
+      expect(find.text('+ 4,250,000원'), findsOneWidget);
+    },
+  );
 
   testWidgets('홈은 위에서 고른 달의 거래를 모두 보여 주고, 달을 옮기면 그 달의 거래로 바뀐다', (
     tester,

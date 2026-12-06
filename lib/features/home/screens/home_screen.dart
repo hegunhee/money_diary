@@ -30,11 +30,15 @@ class HomeScreen extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final isThisMonth = month.year == today.year && month.month == today.month;
 
-    // 그 달의 수입(또는 지출)만 모아 보여 줍니다.
+    // 그 달의 수입(또는 지출)만 모아 보여 주고, 그 화면에서 둘 사이를 오갈 수 있게 합니다.
+    const types = [EntryType.income, EntryType.expense];
     void showEntriesOf(EntryType type) => Navigator.of(context).push(
       ShareEntriesScreen.route(
-        title: 'report.total_${type.name}'.tr(),
-        matches: (entry) => entry.type == type,
+        titles: [for (final type in types) 'report.total_${type.name}'.tr()],
+        matchers: [
+          for (final type in types) (LedgerEntry entry) => entry.type == type,
+        ],
+        initialIndex: types.indexOf(type),
       ),
     );
 
