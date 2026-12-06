@@ -37,10 +37,18 @@ class ReportScreen extends HookConsumerWidget {
     final ledger = ref.watch(ledgerProvider);
     final month = ref.watch(selectedMonthProvider);
 
-    void openShare(String title, bool Function(LedgerEntry) matches) =>
-        Navigator.of(
-          context,
-        ).push(ShareEntriesScreen.route(title: title, matches: matches));
+    // 몫 하나를 열되, 같은 기준의 다른 몫으로도 옮겨 갈 수 있게 함께 넘깁니다.
+    void openShare(
+      List<String> titles,
+      List<bool Function(LedgerEntry)> matchers,
+      int index,
+    ) => Navigator.of(context).push(
+      ShareEntriesScreen.route(
+        titles: titles,
+        matchers: matchers,
+        initialIndex: index,
+      ),
+    );
 
     return Scaffold(
       body: ledger.when(
@@ -64,6 +72,34 @@ class ReportScreen extends HookConsumerWidget {
                 projectSpent(entries, project.id),
               ),
           ].where((item) => item.$2 > 0).toList();
+          void openCategory(int index) => openShare(
+            [for (final share in categories) share.category.label],
+            [
+              for (final share in categories)
+                (entry) =>
+                    entry.type == EntryType.expense &&
+                    (entry.category ?? LedgerCategory.etc) == share.category,
+            ],
+            index,
+          );
+          void openAsset(int index) => openShare(
+            [for (final share in assets) share.asset.name],
+            [
+              for (final share in assets)
+                (entry) =>
+                    entry.assetId == share.asset.id ||
+                    entry.toAssetId == share.asset.id,
+            ],
+            index,
+          );
+          void openProject(int index) => openShare(
+            [for (final (project, _) in projects) project.name],
+            [
+              for (final (project, _) in projects)
+                (entry) => entry.projectId == project.id,
+            ],
+            index,
+          );
           final change = previous.expense == 0
               ? null
               : (totals.expense - previous.expense) / previous.expense;
@@ -177,13 +213,7 @@ class ReportScreen extends HookConsumerWidget {
                                 amount: share.amount,
                                 ratio: share.ratio,
                                 color: shareColorAt(colors, index),
-                                onTap: () => openShare(
-                                  share.category.label,
-                                  (entry) =>
-                                      entry.type == EntryType.expense &&
-                                      (entry.category ?? LedgerCategory.etc) ==
-                                          share.category,
-                                ),
+                                onTap: () => openCategory(index),
                               ),
                           ],
                           ReportTab.asset => [
@@ -234,12 +264,7 @@ class ReportScreen extends HookConsumerWidget {
                                 amount: share.amount,
                                 ratio: share.ratio,
                                 color: shareColorAt(colors, index),
-                                onTap: () => openShare(
-                                  share.asset.name,
-                                  (entry) =>
-                                      entry.assetId == share.asset.id ||
-                                      entry.toAssetId == share.asset.id,
-                                ),
+                                onTap: () => openAsset(index),
                               ),
                           ],
                           ReportTab.project => [
@@ -273,10 +298,7 @@ class ReportScreen extends HookConsumerWidget {
                                 amount: spent,
                                 ratio: spent / totals.expense,
                                 color: shareColorAt(colors, index),
-                                onTap: () => openShare(
-                                  project.name,
-                                  (entry) => entry.projectId == project.id,
-                                ),
+                                onTap: () => openProject(index),
                               ),
                           ],
                         },
