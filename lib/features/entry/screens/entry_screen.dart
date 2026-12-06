@@ -476,11 +476,11 @@ class EntryScreen extends HookConsumerWidget {
                         child: TextButton.icon(
                           onPressed: () => showAppSheet<void>(
                             context,
-                            title: 'settings.asset_add'.tr(),
+                            title: 'assets.asset_add'.tr(),
                             child: const AssetEditSheet(),
                           ),
                           icon: const Icon(Icons.add, size: 18),
-                          label: Text('settings.asset_add'.tr()),
+                          label: Text('assets.asset_add'.tr()),
                         ),
                       ),
                     ] else

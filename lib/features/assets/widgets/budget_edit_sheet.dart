@@ -81,26 +81,26 @@ class BudgetEditSheet extends HookConsumerWidget {
           inputFormatters: [WonInputFormatter()],
           decoration: appInputDecoration(
             context,
-            label: 'settings.budget'.tr(),
+            label: 'assets.budget'.tr(),
             prefix: '₩ ',
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'settings.budget_hint'.tr(),
+          'assets.budget_hint'.tr(),
           style: AppTypography.bodySm.copyWith(color: colors.textSecondary),
         ),
         if (assets.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           Text(
-            'settings.asset_budgets'.tr(),
+            'assets.asset_budgets'.tr(),
             style: AppTypography.headlineSm.copyWith(
               color: colors.textPrimary,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'settings.asset_budgets_hint'.tr(),
+            'assets.asset_budgets_hint'.tr(),
             style: AppTypography.bodySm.copyWith(color: colors.textSecondary),
           ),
           for (final asset in assets) ...[
@@ -119,7 +119,7 @@ class BudgetEditSheet extends HookConsumerWidget {
         ],
         if (failed.value) ...[
           const SizedBox(height: AppSpacing.sm),
-          InlineErrorText('settings.save_failed'.tr()),
+          InlineErrorText('assets.save_failed'.tr()),
         ],
         const SizedBox(height: AppSpacing.lg),
         AppFillButton(

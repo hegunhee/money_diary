@@ -14,7 +14,6 @@ import 'package:money_diary/features/report/widgets/report_summary_card.dart';
 import 'package:money_diary/features/report/widgets/share_donut_chart.dart';
 import 'package:money_diary/features/report/widgets/share_row.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
-import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -349,14 +348,6 @@ class ReportScreen extends HookConsumerWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.lg),
-                AppFillButton(
-                  label: 'report.see_history'.tr(),
-                  icon: Icons.receipt_long_outlined,
-                  onPressed: () => ref
-                      .read(mainTabProvider.notifier)
-                      .select(MainTab.history),
-                ),
               ],
             ),
           );

@@ -73,7 +73,7 @@ class DailyLedgerSection extends StatelessWidget {
                     if (day.totals.transferCount > 0) ...[
                       const SizedBox(width: AppSpacing.xs),
                       Text(
-                        'history.transfer_count'.tr(
+                        'ledger.transfer_count'.tr(
                           args: ['${day.totals.transferCount}'],
                         ),
                         style: AppTypography.labelSm.copyWith(

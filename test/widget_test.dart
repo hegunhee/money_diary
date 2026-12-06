@@ -29,31 +29,22 @@ void main() {
     }
   });
 
-  testWidgets('홈에서 총 수입·총 지출을 누르면 내역으로 옮겨 그 종류만 보여 주고, 뒤로 가면 홈으로 온다', (
+  testWidgets('홈에서 총 수입·총 지출을 누르면 그 종류의 거래만 모은 화면이 열리고, 뒤로 가면 홈으로 온다', (
     tester,
   ) async {
-    final repository = await pumpApp(tester, const MainScreen());
-    final month = entriesInMonth(repository.book.entries, designToday);
-    int countOf(EntryType type) =>
-        month.where((entry) => entry.type == type).length;
+    await pumpApp(tester, const MainScreen());
 
     await tester.tap(find.text('총 수입'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('총 ${countOf(EntryType.income)}건 내역'),
-      findsOneWidget,
-    );
+    expect(find.text('주식회사 넥스트'), findsOneWidget);
     expect(find.text('스타벅스 리저브'), findsNothing);
 
-    // 뒤로 가면 앱을 닫지 않고 홈으로 돌아옵니다.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.text('총 지출'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('총 ${countOf(EntryType.expense)}건 내역'),
-      findsOneWidget,
-    );
+    expect(find.text('주식회사 넥스트'), findsNothing);
+    expect(find.text('-2,184,500원'), findsOneWidget);
   });
 
   testWidgets('홈은 위에서 고른 달의 거래를 모두 보여 주고, 달을 옮기면 그 달의 거래로 바뀐다', (

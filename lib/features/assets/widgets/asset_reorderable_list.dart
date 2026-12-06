@@ -150,7 +150,7 @@ class AssetReorderableList extends StatelessWidget {
                                   Text(
                                     asset.kind.countsTowardNetWorth
                                         ? asset.category.label
-                                        : 'settings.asset_due_caption'.tr(
+                                        : 'assets.asset_due_caption'.tr(
                                             args: [asset.category.label],
                                           ),
                                     style: AppTypography.bodySm.copyWith(
@@ -169,7 +169,7 @@ class AssetReorderableList extends StatelessWidget {
                             ReorderableDragStartListener(
                               index: index,
                               child: Semantics(
-                                label: 'settings.asset_reorder'.tr(),
+                                label: 'assets.asset_reorder'.tr(),
                                 child: SizedBox.square(
                                   dimension: AppLayout.minTouchTarget,
                                   child: Icon(

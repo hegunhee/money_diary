@@ -5,7 +5,6 @@ import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
-import 'package:money_diary/features/history/widgets/daily_ledger_section.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -14,9 +13,10 @@ import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
 import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_error_view.dart';
+import 'package:money_diary/shared/widgets/daily_ledger_section.dart';
 import 'package:money_diary/shared/widgets/entry_delete_dialog.dart';
 
-/// 분석의 몫(카테고리·자산·프로젝트) 하나에 든 이 달의 거래를 날짜별로 보여 줍니다.
+/// 조건 하나(분석의 몫, 홈의 총 수입·총 지출)에 드는 고른 달의 거래를 날짜별로 보여 줍니다.
 class ShareEntriesScreen extends ConsumerWidget {
   const ShareEntriesScreen({
     required this.title,
@@ -24,13 +24,13 @@ class ShareEntriesScreen extends ConsumerWidget {
     super.key,
   });
 
-  /// 몫의 이름
+  /// 화면 제목(몫의 이름 등)
   final String title;
 
-  /// 이 몫에 드는 거래인지 가립니다.
+  /// 보여 줄 거래인지 가립니다.
   final bool Function(LedgerEntry entry) matches;
 
-  /// 분석의 몫 줄을 눌러 여는 route
+  /// 분석의 몫 줄이나 홈의 총 수입·총 지출을 눌러 여는 route
   static Route<void> route({
     required String title,
     required bool Function(LedgerEntry entry) matches,
@@ -124,7 +124,7 @@ class ShareEntriesScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.xl),
                     child: Text(
-                      'history.empty'.tr(),
+                      'report.share_empty'.tr(),
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMd.copyWith(
                         color: colors.textSecondary,

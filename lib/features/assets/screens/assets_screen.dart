@@ -6,11 +6,11 @@ import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_layout.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
+import 'package:money_diary/features/assets/widgets/asset_budget_row.dart';
+import 'package:money_diary/features/assets/widgets/asset_reorderable_list.dart';
+import 'package:money_diary/features/assets/widgets/budget_edit_sheet.dart';
+import 'package:money_diary/features/assets/widgets/net_worth_card.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
-import 'package:money_diary/features/settings/widgets/asset_budget_row.dart';
-import 'package:money_diary/features/settings/widgets/asset_reorderable_list.dart';
-import 'package:money_diary/features/settings/widgets/budget_edit_sheet.dart';
-import 'package:money_diary/features/settings/widgets/net_worth_card.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
@@ -27,9 +27,9 @@ import 'package:money_diary/shared/widgets/app_tap_row.dart';
 import 'package:money_diary/shared/widgets/asset_category_add_sheet.dart';
 import 'package:money_diary/shared/widgets/asset_edit_sheet.dart';
 
-/// 설정 — 한 달 예산과 자산(계좌·카드·현금)을 관리합니다.
-class SettingsScreen extends HookConsumerWidget {
-  const SettingsScreen({super.key});
+/// 자산 탭 — 한 달 예산과 자산(계좌·카드·현금)을 관리합니다.
+class AssetsScreen extends HookConsumerWidget {
+  const AssetsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,16 +41,14 @@ class SettingsScreen extends HookConsumerWidget {
 
     void editAsset([AssetAccount? asset]) => showAppSheet<void>(
       context,
-      title: asset == null
-          ? 'settings.asset_add'.tr()
-          : 'settings.asset_edit'.tr(),
+      title: asset == null ? 'assets.asset_add'.tr() : 'assets.asset_edit'.tr(),
       child: AssetEditSheet(asset: asset),
     );
 
     Future<void> deleteAsset(AssetAccount asset) async {
       final confirmed = await confirmDelete(
         context,
-        message: 'settings.asset_delete_confirm'.tr(args: [asset.name]),
+        message: 'assets.asset_delete_confirm'.tr(args: [asset.name]),
         confirmLabel: 'common.delete'.tr(),
         cancelLabel: 'common.cancel'.tr(),
       );
@@ -73,7 +71,7 @@ class SettingsScreen extends HookConsumerWidget {
     Future<void> addCategory() async {
       final added = await showAppSheet<AssetCategory>(
         context,
-        title: 'settings.asset_category_add'.tr(),
+        title: 'assets.asset_category_add'.tr(),
         child: const AssetCategoryAddSheet(),
       );
       if (added != null) {
@@ -84,7 +82,7 @@ class SettingsScreen extends HookConsumerWidget {
     Future<void> deleteCategory(AssetCategory category) async {
       final confirmed = await confirmDelete(
         context,
-        message: 'settings.asset_category_delete_confirm'.tr(
+        message: 'assets.asset_category_delete_confirm'.tr(
           args: [category.label],
         ),
         confirmLabel: 'common.delete'.tr(),
@@ -103,7 +101,7 @@ class SettingsScreen extends HookConsumerWidget {
           }
           return;
         }
-        message = 'settings.asset_category_in_use'.tr();
+        message = 'assets.asset_category_in_use'.tr();
       } on Object {
         // 아래에서 실패를 알립니다.
       }
@@ -137,7 +135,7 @@ class SettingsScreen extends HookConsumerWidget {
         if (context.mounted) {
           await showNotice(
             context,
-            message: 'settings.save_failed'.tr(),
+            message: 'assets.save_failed'.tr(),
             closeLabel: 'common.close'.tr(),
           );
         }
@@ -191,7 +189,7 @@ class SettingsScreen extends HookConsumerWidget {
                             AppTapRow(
                               onTap: () => showAppSheet<void>(
                                 context,
-                                title: 'settings.budget'.tr(),
+                                title: 'assets.budget'.tr(),
                                 child: BudgetEditSheet(
                                   monthlyBudget: book.monthlyBudget,
                                   assets: assets,
@@ -209,7 +207,7 @@ class SettingsScreen extends HookConsumerWidget {
                                     const SizedBox(width: AppSpacing.md),
                                     Expanded(
                                       child: Text(
-                                        'settings.budget'.tr(),
+                                        'assets.budget'.tr(),
                                         style: AppTypography.bodyLg.copyWith(
                                           color: colors.textPrimary,
                                           fontWeight: FontWeight.w600,
@@ -219,7 +217,7 @@ class SettingsScreen extends HookConsumerWidget {
                                     Text(
                                       book.monthlyBudget > 0
                                           ? wonSymbolLabel(book.monthlyBudget)
-                                          : 'settings.budget_unset'.tr(),
+                                          : 'assets.budget_unset'.tr(),
                                       style: AppTypography.amountMd.copyWith(
                                         color: book.monthlyBudget > 0
                                             ? colors.textPrimary
@@ -267,7 +265,7 @@ class SettingsScreen extends HookConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'settings.assets'.tr(),
+                              'assets.assets'.tr(),
                               style: AppTypography.headlineSm.copyWith(
                                 color: colors.textPrimary,
                               ),
@@ -276,7 +274,7 @@ class SettingsScreen extends HookConsumerWidget {
                           TextButton.icon(
                             onPressed: editAsset,
                             icon: const Icon(Icons.add, size: 18),
-                            label: Text('settings.asset_add'.tr()),
+                            label: Text('assets.asset_add'.tr()),
                           ),
                         ],
                       ),
@@ -290,7 +288,7 @@ class SettingsScreen extends HookConsumerWidget {
                         child: Row(
                           children: [
                             AppFilterChip(
-                              label: 'settings.asset_tab_all'.tr(),
+                              label: 'assets.asset_tab_all'.tr(),
                               selected: tab.value == null,
                               onTap: () => tab.value = null,
                             ),
@@ -307,7 +305,7 @@ class SettingsScreen extends HookConsumerWidget {
                             ],
                             const SizedBox(width: AppSpacing.sm),
                             AppFilterChip(
-                              label: 'settings.asset_category_add'.tr(),
+                              label: 'assets.asset_category_add'.tr(),
                               icon: Icons.add,
                               selected: false,
                               onTap: addCategory,
@@ -320,8 +318,8 @@ class SettingsScreen extends HookConsumerWidget {
                         AppCard(
                           child: Text(
                             assets.isEmpty
-                                ? 'settings.assets_empty'.tr()
-                                : 'settings.asset_tab_empty'.tr(),
+                                ? 'assets.assets_empty'.tr()
+                                : 'assets.asset_tab_empty'.tr(),
                             textAlign: TextAlign.center,
                             style: AppTypography.bodyMd.copyWith(
                               color: colors.textSecondary,
@@ -417,13 +415,13 @@ class _AssetActionSheet extends StatelessWidget {
       children: [
         action(
           Icons.edit_outlined,
-          'settings.asset_edit'.tr(),
+          'assets.asset_edit'.tr(),
           colors.textPrimary,
           onEdit,
         ),
         action(
           Icons.delete_outline,
-          'settings.asset_delete'.tr(),
+          'assets.asset_delete'.tr(),
           colors.error,
           onDelete,
         ),
@@ -448,7 +446,7 @@ class _GroupHeader extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
-            'settings.asset_group'.tr(
+            'assets.asset_group'.tr(
               args: [category.label, '${assets.length}'],
             ),
             maxLines: 1,
@@ -462,7 +460,7 @@ class _GroupHeader extends StatelessWidget {
         Text(
           category.kind.countsTowardNetWorth
               ? wonLabel(assetTotal(assets))
-              : 'settings.asset_group_due'.tr(
+              : 'assets.asset_group_due'.tr(
                   args: [wonLabel(assetTotal(assets))],
                 ),
           style: AppTypography.amountMd.copyWith(color: colors.textSecondary),

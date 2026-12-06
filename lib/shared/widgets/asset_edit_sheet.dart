@@ -48,7 +48,7 @@ class AssetEditSheet extends HookConsumerWidget {
       try {
         failure = await action();
       } on Object {
-        failure = 'settings.save_failed'.tr();
+        failure = 'assets.save_failed'.tr();
       }
       if (!context.mounted) {
         return;
@@ -63,7 +63,7 @@ class AssetEditSheet extends HookConsumerWidget {
     Future<void> save() async {
       final trimmed = name.text.trim();
       if (trimmed.isEmpty) {
-        error.value = 'settings.asset_name_required'.tr();
+        error.value = 'assets.asset_name_required'.tr();
         return;
       }
       // 지운 자산과 같은 이름이면 되살려 지난 거래와 다시 잇거나, 따로 새로 만들지 묻습니다.
@@ -102,7 +102,7 @@ class AssetEditSheet extends HookConsumerWidget {
     Future<void> addCategory() async {
       final added = await showAppSheet<AssetCategory>(
         context,
-        title: 'settings.asset_category_add'.tr(),
+        title: 'assets.asset_category_add'.tr(),
         child: const AssetCategoryAddSheet(),
       );
       if (added != null) {
@@ -113,7 +113,7 @@ class AssetEditSheet extends HookConsumerWidget {
     Future<void> delete() async {
       final confirmed = await confirmDelete(
         context,
-        message: 'settings.asset_delete_confirm'.tr(args: [editing!.name]),
+        message: 'assets.asset_delete_confirm'.tr(args: [editing!.name]),
         confirmLabel: 'common.delete'.tr(),
         cancelLabel: 'common.cancel'.tr(),
       );
@@ -135,7 +135,7 @@ class AssetEditSheet extends HookConsumerWidget {
           textInputAction: TextInputAction.next,
           decoration: appInputDecoration(
             context,
-            label: 'settings.asset_name'.tr(),
+            label: 'assets.asset_name'.tr(),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -151,7 +151,7 @@ class AssetEditSheet extends HookConsumerWidget {
                 onTap: () => category.value = item,
               ),
             AppFilterChip(
-              label: 'settings.asset_category_add'.tr(),
+              label: 'assets.asset_category_add'.tr(),
               icon: Icons.add,
               selected: false,
               onTap: addCategory,
@@ -166,8 +166,8 @@ class AssetEditSheet extends HookConsumerWidget {
           decoration: appInputDecoration(
             context,
             label: category.value.kind.countsTowardNetWorth
-                ? 'settings.asset_balance'.tr()
-                : 'settings.asset_due'.tr(),
+                ? 'assets.asset_balance'.tr()
+                : 'assets.asset_due'.tr(),
             prefix: '₩ ',
           ),
         ),
@@ -183,7 +183,7 @@ class AssetEditSheet extends HookConsumerWidget {
         if (editing != null)
           TextButton(
             onPressed: busy.value ? null : delete,
-            child: Text('settings.asset_delete'.tr()),
+            child: Text('assets.asset_delete'.tr()),
           ),
       ],
     );
@@ -196,15 +196,15 @@ Future<bool?> _askRestore(BuildContext context, String name) =>
     showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: Text('settings.asset_restore_message'.tr(args: [name])),
+        content: Text('assets.asset_restore_message'.tr(args: [name])),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('settings.asset_restore_new'.tr()),
+            child: Text('assets.asset_restore_new'.tr()),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('settings.asset_restore'.tr()),
+            child: Text('assets.asset_restore'.tr()),
           ),
         ],
       ),

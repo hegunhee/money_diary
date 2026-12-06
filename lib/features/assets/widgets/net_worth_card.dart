@@ -46,15 +46,15 @@ class NetWorthCard extends HookWidget {
           Row(
             children: [
               Text(
-                'settings.net_worth'.tr(),
+                'assets.net_worth'.tr(),
                 style: AppTypography.labelMd.copyWith(
                   color: colors.textSecondary,
                 ),
               ),
               IconButton(
                 tooltip: hidden.value
-                    ? 'settings.show_amount'.tr()
-                    : 'settings.hide_amount'.tr(),
+                    ? 'assets.show_amount'.tr()
+                    : 'assets.hide_amount'.tr(),
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
                 onPressed: () => hidden.value = !hidden.value,
@@ -98,7 +98,7 @@ class NetWorthCard extends HookWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: AppBadge(
-                'settings.vs_last_month'.tr(
+                'assets.vs_last_month'.tr(
                   namedArgs: {
                     'amount':
                         '${change >= 0 ? '+' : '-'}${wonLabel(change.abs())}',

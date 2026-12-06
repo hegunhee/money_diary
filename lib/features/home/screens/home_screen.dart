@@ -3,15 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
-import 'package:money_diary/features/history/controllers/history_filter_controller.dart';
-import 'package:money_diary/features/history/models/ledger_filter.dart';
 import 'package:money_diary/features/home/widgets/month_entries_section.dart';
 import 'package:money_diary/features/home/widgets/monthly_status_card.dart';
 import 'package:money_diary/features/home/widgets/quick_action_row.dart';
 import 'package:money_diary/features/home/widgets/upcoming_recurring_tile.dart';
 import 'package:money_diary/features/projects/screens/projects_screen.dart';
+import 'package:money_diary/features/report/screens/share_entries_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
-import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
@@ -32,10 +30,13 @@ class HomeScreen extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final isThisMonth = month.year == today.year && month.month == today.month;
 
-    void showHistory(LedgerFilter filter) {
-      ref.read(historyFilterProvider.notifier).select(filter);
-      ref.read(mainTabProvider.notifier).select(MainTab.history);
-    }
+    // 그 달의 수입(또는 지출)만 모아 보여 줍니다.
+    void showEntriesOf(EntryType type) => Navigator.of(context).push(
+      ShareEntriesScreen.route(
+        title: 'report.total_${type.name}'.tr(),
+        matches: (entry) => entry.type == type,
+      ),
+    );
 
     return Scaffold(
       body: ledger.when(
@@ -71,8 +72,8 @@ class HomeScreen extends ConsumerWidget {
                   totals: totals,
                   monthlyBudget: book.monthlyBudget,
                   dayOfMonth: isThisMonth ? today.day : null,
-                  onIncomeTap: () => showHistory(LedgerFilter.income),
-                  onExpenseTap: () => showHistory(LedgerFilter.expense),
+                  onIncomeTap: () => showEntriesOf(EntryType.income),
+                  onExpenseTap: () => showEntriesOf(EntryType.expense),
                   footer: upcoming.isEmpty
                       ? null
                       : UpcomingRecurringTile(

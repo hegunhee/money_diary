@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:money_diary/features/history/screens/history_screen.dart';
+import 'package:money_diary/features/assets/screens/assets_screen.dart';
 import 'package:money_diary/features/home/screens/home_screen.dart';
 import 'package:money_diary/features/report/screens/report_screen.dart';
-import 'package:money_diary/features/settings/screens/settings_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
@@ -42,9 +41,8 @@ class MainScreen extends HookConsumerWidget {
               for (final tab in MainTab.values)
                 switch (tab) {
                   MainTab.home => const HomeScreen(),
-                  MainTab.history => const HistoryScreen(),
+                  MainTab.assets => const AssetsScreen(),
                   MainTab.report => const ReportScreen(),
-                  MainTab.settings => const SettingsScreen(),
                 },
             ],
           ),
