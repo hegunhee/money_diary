@@ -19,7 +19,6 @@ class MonthEntriesSection extends StatelessWidget {
     required this.days,
     required this.book,
     required this.today,
-    required this.onSeeAll,
     required this.onEntryTap,
     required this.onEntryLongPress,
     super.key,
@@ -34,8 +33,6 @@ class MonthEntriesSection extends StatelessWidget {
   final LedgerBook book;
 
   final DateTime today;
-
-  final VoidCallback onSeeAll;
 
   /// 거래 줄을 눌렀을 때의 동작
   final ValueChanged<LedgerEntry> onEntryTap;
@@ -64,47 +61,30 @@ class MonthEntriesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                'home.month_entries_title'.tr(
-                  namedArgs: {'month': '${month.month}'},
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.headlineSm.copyWith(
-                  color: colors.textPrimary,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  'home.month_entries_title'.tr(
+                    namedArgs: {'month': '${month.month}'},
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.headlineSm.copyWith(
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            AppBadge(
-              '$count',
-              background: colors.surfaceHigh,
-              foreground: colors.textSecondary,
-            ),
-            const Spacer(),
-            TextButton(
-              onPressed: onSeeAll,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'home.see_all'.tr(),
-                    style: AppTypography.labelMd.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: colors.textSecondary,
-                  ),
-                ],
+              const SizedBox(width: AppSpacing.sm),
+              AppBadge(
+                '$count',
+                background: colors.surfaceHigh,
+                foreground: colors.textSecondary,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (days.isEmpty)
           AppCard(
