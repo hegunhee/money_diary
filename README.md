@@ -24,6 +24,7 @@ fvm flutter run
 fvm flutter analyze                 # 정적 분석
 fvm flutter test                    # 테스트
 fvm dart format .                   # 포맷
+git ls-files '*.dart' | xargs fvm dart format --output=none --set-exit-if-changed  # 포맷 검사(CI와 동일)
 fvm flutter pub add <package>       # 패키지 추가 (pubspec 직접 수정 금지)
 fvm flutter build apk               # Android 빌드
 ```
