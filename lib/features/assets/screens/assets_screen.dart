@@ -379,7 +379,6 @@ class AssetsScreen extends HookConsumerWidget {
   }
 }
 
-/// 자산 카테고리 묶음의 머리줄. 이름과 그 카테고리 자산의 합계를 적습니다.
 /// 자산 줄을 꾹 눌렀을 때 수정과 삭제 중 하나를 고르는 시트
 class _AssetActionSheet extends StatelessWidget {
   const _AssetActionSheet({required this.onEdit, required this.onDelete});
@@ -430,6 +429,7 @@ class _AssetActionSheet extends StatelessWidget {
   }
 }
 
+/// 자산 카테고리 묶음의 머리줄. 이름과 그 카테고리 자산의 합계를 적습니다.
 class _GroupHeader extends StatelessWidget {
   const _GroupHeader({required this.category, required this.assets});
 

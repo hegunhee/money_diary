@@ -10,7 +10,7 @@ import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
 import 'package:money_diary/shared/widgets/app_tap_row.dart';
 
-/// 거래 한 건을 보여 주는 줄. 홈과 내역이 함께 씁니다.
+/// 거래 한 건을 보여 주는 줄. 홈과 분석의 몫별 거래 화면이 함께 씁니다.
 ///
 /// 종류는 아이콘 바탕·금액 색·부호로 구분합니다. 이체는 수입·지출 색을 쓰지 않습니다.
 class LedgerEntryRow extends StatelessWidget {
