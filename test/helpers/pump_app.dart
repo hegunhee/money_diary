@@ -52,9 +52,18 @@ class FakeLedgerRepository implements LedgerRepository {
   final List<String> deleted = [];
 
   @override
-  Future<void> deleteEntry(String id, List<AssetAccount> assets) async {
+  Future<void> deleteEntry(
+    String id,
+    List<AssetAccount> assets, {
+    List<LedgerEntry> changed = const [],
+    Set<String>? skippedOccurrences,
+  }) async {
     deleted.add(id);
+    saved.addAll(changed);
   }
+
+  @override
+  Future<void> applyWrite(Map<dynamic, dynamic> write) async {}
 
   @override
   Future<void> saveAsset(AssetAccount asset) async {}
