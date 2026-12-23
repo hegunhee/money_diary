@@ -116,6 +116,9 @@ class LedgerEntry {
   /// 프로젝트 태그를 뗀 거래
   LedgerEntry withoutProject() => _copy(keepProject: false);
 
+  /// 반복을 끈 거래. 다음 거래를 더 만들지 않습니다.
+  LedgerEntry withoutRecurrence() => _copy(isRecurring: false);
+
   /// 다음 거래를 만들었다고 표시한 거래
   LedgerEntry asRecurrenceHandled() => _copy(recurrenceHandled: true);
 
@@ -129,6 +132,7 @@ class LedgerEntry {
     String? id,
     DateTime? occurredAt,
     bool? recurrenceHandled,
+    bool? isRecurring,
     bool keepProject = true,
   }) => LedgerEntry(
     id: id ?? this.id,
@@ -142,7 +146,7 @@ class LedgerEntry {
     detail: detail,
     projectId: keepProject ? projectId : null,
     memo: memo,
-    isRecurring: isRecurring,
+    isRecurring: isRecurring ?? this.isRecurring,
     recurringDay: recurringDay,
     recurrenceInterval: recurrenceInterval,
     recurrenceHandled: recurrenceHandled ?? this.recurrenceHandled,
