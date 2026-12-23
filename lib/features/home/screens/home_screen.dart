@@ -56,7 +56,11 @@ class HomeScreen extends ConsumerWidget {
             (project) => !project.isArchived,
           );
           final upcoming = isThisMonth
-              ? upcomingRecurringEntries(book.entries, today)
+              ? upcomingRecurringEntries(
+                  book.entries,
+                  today,
+                  skipped: book.skippedOccurrences,
+                )
               : const <LedgerEntry>[];
           return AppContentWidth(
             child: ListView(
