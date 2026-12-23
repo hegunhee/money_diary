@@ -9,11 +9,12 @@ final selectedMonthProvider =
       SelectedMonthController.new,
     );
 
-/// 홈·내역·분석이 함께 보는 달을 관리하는 컨트롤러
+/// 홈·자산·분석이 함께 보는 달을 관리하는 컨트롤러
 class SelectedMonthController extends Notifier<DateTime> {
   @override
   DateTime build() {
-    final today = ref.watch(todayProvider);
+    // 앱으로 돌아올 때 오늘을 새로 읽어도 고른 달은 그대로 두도록 watch 하지 않습니다.
+    final today = ref.read(todayProvider);
     return DateTime(today.year, today.month);
   }
 
