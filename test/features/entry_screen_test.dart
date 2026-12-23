@@ -24,6 +24,19 @@ void main() {
     expect(check('b'), isEmpty);
   });
 
+  testWidgets('금액 버튼으로도 12자리를 넘겨 적을 수 없다', (tester) async {
+    tester.view.physicalSize = const Size(430, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, const EntryScreen());
+
+    await tester.enterText(find.byType(TextField).first, '999999990000');
+    await tester.tap(find.text('+5만'));
+    await tester.pump();
+
+    expect(find.text('999,999,990,000'), findsOneWidget);
+  });
+
   testWidgets('금액 없이는 저장되지 않고, 금액을 적으면 고른 값대로 저장된다', (tester) async {
     tester.view.physicalSize = const Size(430, 2400);
     tester.view.devicePixelRatio = 1;
