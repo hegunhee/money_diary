@@ -214,6 +214,7 @@
     "asset_due": "결제 예정 금액",
     "asset_due_caption": "{} · 결제 예정",
     "asset_name_required": "이름을 입력해 주세요.",
+    "asset_kind_locked": "내역이 있는 자산은 계좌·현금과 카드·간편결제 사이로 종류를 바꿀 수 없어요. 새 자산을 만들어 주세요.",
     "asset_delete": "이 자산 삭제",
     "asset_delete_confirm": "'{}' 자산을 지울까요? 이 자산으로 적은 내역은 그대로 남아요.",
     "asset_restore_message": "예전에 지운 '{}' 자산이 있어요. 되살려서 지난 내역과 다시 이을까요?",

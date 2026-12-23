@@ -214,6 +214,7 @@
     "asset_due": "Amount due",
     "asset_due_caption": "{} · due",
     "asset_name_required": "Enter a name.",
+    "asset_kind_locked": "An asset with entries can't switch between accounts/cash and cards/pay. Create a new asset instead.",
     "asset_delete": "Delete this account",
     "asset_delete_confirm": "Delete '{}'? Records made with this asset will stay.",
     "asset_restore_message": "You deleted an asset named '{}' before. Restore it and reconnect its past records?",

@@ -108,8 +108,16 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   }
 
   /// 자산을 더하거나 고칩니다.
+  ///
+  /// 거래가 있는 자산은 잔액 방향이 반대인 종류로 바꿀 수 없어 [StateError]를 던집니다.
   Future<void> saveAsset(AssetAccount asset) async {
     final book = await future;
+    final old = book.assetById(asset.id);
+    if (old != null &&
+        !keepsBalanceDirection(old.kind, asset.kind) &&
+        assetInUse(book.entries, asset.id)) {
+      throw StateError('거래가 있는 자산의 잔액 방향을 바꿀 수 없습니다.');
+    }
     await ref.read(ledgerRepositoryProvider).saveAsset(asset);
     state = AsyncData(
       book.copyWith(assets: _upsert(book.assets, asset, (a) => a.id)),
@@ -135,9 +143,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   /// 지우지 않고 숨깁니다.
   Future<void> deleteAsset(String id) async {
     final book = await future;
-    final inUse = book.entries.any(
-      (entry) => entry.assetId == id || entry.toAssetId == id,
-    );
+    final inUse = assetInUse(book.entries, id);
     final asset = book.assetById(id);
     if (inUse && asset != null) {
       await saveAsset(asset.asHidden());
