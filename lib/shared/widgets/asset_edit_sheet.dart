@@ -6,6 +6,7 @@ import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/asset_category.dart';
+import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/util/won_input.dart';
@@ -66,10 +67,16 @@ class AssetEditSheet extends HookConsumerWidget {
         error.value = 'assets.asset_name_required'.tr();
         return;
       }
+      final book = ref.read(ledgerProvider).value;
+      if (editing != null &&
+          book != null &&
+          !keepsBalanceDirection(editing.kind, category.value.kind) &&
+          assetInUse(book.entries, editing.id)) {
+        error.value = 'assets.asset_kind_locked'.tr();
+        return;
+      }
       // 지운 자산과 같은 이름이면 되살려 지난 거래와 다시 잇거나, 따로 새로 만들지 묻습니다.
-      final hidden = editing == null
-          ? ref.read(ledgerProvider).value?.hiddenAssetNamed(trimmed)
-          : null;
+      final hidden = editing == null ? book?.hiddenAssetNamed(trimmed) : null;
       final AssetAccount? base;
       if (hidden == null) {
         base = editing;

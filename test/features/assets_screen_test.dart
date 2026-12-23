@@ -214,4 +214,31 @@ void main() {
     expect(cash().name, '지갑');
     expect(cash().balance, -10000);
   });
+
+  testWidgets('내역이 있는 계좌는 카드로 종류를 바꿀 수 없어 잔액이 어긋나지 않는다', (tester) async {
+    tester.view.physicalSize = const Size(430, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, const AssetsScreen());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AssetsScreen)),
+    );
+    AssetAccount shinhan() =>
+        container.read(ledgerProvider).value!.assetById('shinhan-bank')!;
+
+    await tester.longPress(find.text('신한 주거래통장').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('자산 수정'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppFilterChip, '신용카드').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('내역이 있는 자산은 계좌·현금과 카드·간편결제 사이로'),
+      findsOneWidget,
+    );
+    expect(shinhan().kind, AssetKind.bank);
+  });
 }

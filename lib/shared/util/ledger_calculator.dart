@@ -109,6 +109,19 @@ int assetSpent(Iterable<LedgerEntry> entries, String assetId) {
   return spent;
 }
 
+/// [assetId] 자산을 쓴 거래가 있는지 여부. 받는 쪽으로 쓴 이체도 셉니다.
+bool assetInUse(Iterable<LedgerEntry> entries, String assetId) => entries.any(
+  (entry) => entry.assetId == assetId || entry.toAssetId == assetId,
+);
+
+/// 자산 종류를 [from]에서 [to]로 바꿔도 거래가 잔액을 움직이는 방향이 같은지 여부.
+///
+/// 순자산 자산은 지출하면 잔액이 줄고 카드·간편결제는 결제 예정 금액이 늘어 방향이
+/// 반대입니다. 거래가 있는 자산을 둘 사이로 옮기면 그 거래를 고치거나 지울 때 반대로
+/// 되돌려 잔액이 어긋나므로, 거래가 있으면 막는 데 씁니다.
+bool keepsBalanceDirection(AssetKind from, AssetKind to) =>
+    from.countsTowardNetWorth == to.countsTowardNetWorth;
+
 /// 프로젝트에 묶인 지출의 합입니다. 기간과 상관없이 전체를 셉니다.
 int projectSpent(Iterable<LedgerEntry> entries, String projectId) {
   var spent = 0;
