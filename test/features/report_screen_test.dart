@@ -15,8 +15,8 @@ void main() {
     expect(find.textContaining('₩ 700,000'), findsOneWidget);
     expect(find.text('₩ 820,000'), findsOneWidget);
     expect(find.text('37.5%'), findsOneWidget);
-    // 3월은 31일: 2,184,500 ÷ 31
-    expect(find.text('1일 평균 70,467원'), findsOneWidget);
+    // 이번 달은 오늘(18일)까지 지난 날 수로 나눕니다: 2,184,500 ÷ 18
+    expect(find.text('1일 평균 121,361원'), findsOneWidget);
 
     await tester.tap(find.text('자산별'));
     await tester.pumpAndSettle();
