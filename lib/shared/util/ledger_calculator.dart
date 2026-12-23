@@ -77,13 +77,17 @@ List<CategoryShare> categoryShares(Iterable<LedgerEntry> entries) {
 }
 
 /// 결제 수단별 지출 몫을 금액이 큰 순서로 냅니다. 수입·이체는 세지 않습니다.
+///
+/// [assets]에 없는 자산(완전히 지운 자산)의 지출은 몫으로 보여 줄 수 없으므로 비율의
+/// 합계에서도 빼, 보이는 몫의 비율 합이 1이 되게 합니다.
 List<AssetShare> assetShares(
   Iterable<LedgerEntry> entries,
   List<AssetAccount> assets,
 ) {
+  final known = {for (final asset in assets) asset.id};
   final amounts = <String, int>{};
   for (final entry in entries) {
-    if (entry.type == EntryType.expense) {
+    if (entry.type == EntryType.expense && known.contains(entry.assetId)) {
       amounts[entry.assetId] = (amounts[entry.assetId] ?? 0) + entry.amount;
     }
   }
