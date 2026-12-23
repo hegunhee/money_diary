@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/asset_category.dart';
+import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
@@ -29,7 +30,7 @@ void main() {
     final sample = buildSampleLedger(DateTime(2026, 3, 18));
     expect(await repository.isInitialized(), isFalse);
 
-    await repository.replace(sample);
+    await repository.seed(sample);
     final added = LedgerEntry(
       id: 'new',
       type: EntryType.expense,
@@ -64,7 +65,7 @@ void main() {
 
   test('정한 자산 순서는 다시 열어도 남고 순서를 정하지 않은 자산은 뒤에 온다', () async {
     final repository = LedgerRepository();
-    await repository.replace(buildSampleLedger(DateTime(2026, 3, 18)));
+    await repository.seed(buildSampleLedger(DateTime(2026, 3, 18)));
     await repository.saveAssetOrder(['cash', 'kakao-bank']);
     await Hive.close();
     Hive.init(directory.path);
@@ -83,7 +84,7 @@ void main() {
 
   test('자산별 예산이 없던 때 저장한 자산은 예산 0으로 읽히고, 정한 예산은 다시 열어도 남는다', () async {
     final repository = LedgerRepository();
-    await repository.replace(buildSampleLedger(DateTime(2026, 3, 18)));
+    await repository.seed(buildSampleLedger(DateTime(2026, 3, 18)));
     final assets = await Hive.openBox<Map<dynamic, dynamic>>('ledger_assets');
     await assets.put('old', {
       'id': 'old',
@@ -105,7 +106,7 @@ void main() {
 
   test('자산에 붙인 자산 카테고리는 다시 열어도 남고, 카테고리를 지워도 자산은 이름으로 묶인다', () async {
     final repository = LedgerRepository();
-    await repository.replace(buildSampleLedger(DateTime(2026, 3, 18)));
+    await repository.seed(buildSampleLedger(DateTime(2026, 3, 18)));
     const category = AssetCategory(
       id: 'custom-emergency',
       kind: AssetKind.bank,
@@ -134,7 +135,7 @@ void main() {
   test('지운 자산은 다시 열어도, 그 자산으로 적은 거래를 고쳐 잔액이 바뀌어도 숨겨진 채로 남는다', () async {
     final repository = LedgerRepository();
     final sample = buildSampleLedger(DateTime(2026, 3, 18));
-    await repository.replace(sample);
+    await repository.seed(sample);
     final hidden = sample.assetById('cash')!.asHidden();
     await repository.saveAsset(hidden);
     final lunch = LedgerEntry(
@@ -159,5 +160,21 @@ void main() {
       book.visibleAssets.map((asset) => asset.id),
       isNot(contains('cash')),
     );
+  });
+
+  test('설정 상자가 비어도 남아 있는 거래는 처음 실행처럼 지워지지 않는다', () async {
+    final sample = buildSampleLedger(DateTime(2026, 3, 18));
+    await LedgerRepository().seed(sample);
+    await (await Hive.openBox<Object>('ledger_settings')).clear();
+    await Hive.close();
+    Hive.init(directory.path);
+
+    final repository = LedgerRepository();
+    expect(await repository.isInitialized(), isTrue);
+    await repository.seed(const LedgerBook());
+
+    final book = await repository.load();
+    expect(book.entries, hasLength(sample.entries.length));
+    expect(book.assets, hasLength(sample.assets.length));
   });
 }

@@ -33,7 +33,7 @@ class FakeLedgerRepository implements LedgerRepository {
   Future<LedgerBook> load() async => book;
 
   @override
-  Future<void> replace(LedgerBook book) async => this.book = book;
+  Future<void> seed(LedgerBook book) async => this.book = book;
 
   @override
   Future<void> saveEntry(LedgerEntry entry, List<AssetAccount> assets) async {

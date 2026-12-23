@@ -23,7 +23,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
     final repository = ref.read(ledgerRepositoryProvider);
     // 처음 실행하면 거래를 바로 적을 수 있게 잔액 0원인 현금 자산 하나만 둡니다.
     if (!await repository.isInitialized()) {
-      await repository.replace(
+      await repository.seed(
         LedgerBook(
           assets: [
             AssetAccount(
