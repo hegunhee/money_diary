@@ -191,6 +191,9 @@ DateTime _nextOf(LedgerEntry entry) => nextRecurringDate(
 /// 반복으로 만든 거래 id 의 꼬리. 매달은 `-r202603`, 매일·매주는 `-r20260318` 입니다.
 final _occurrenceSuffix = RegExp(r'-r\d{6}(\d{2})?$');
 
+/// 반복 거래 [id]가 속한 시리즈의 id. 처음 거래의 id 이며, 반복으로 만든 거래는 꼬리를 뗍니다.
+String recurringSeriesId(String id) => id.replaceFirst(_occurrenceSuffix, '');
+
 String _occurrenceId(String seriesId, LedgerEntry entry, DateTime at) {
   String two(int value) => value.toString().padLeft(2, '0');
   final month = '${at.year}${two(at.month)}';
@@ -214,7 +217,7 @@ List<LedgerEntry> dueRecurringEntries(
     if (!source.isRecurring || source.recurrenceHandled) {
       continue;
     }
-    final seriesId = source.id.replaceFirst(_occurrenceSuffix, '');
+    final seriesId = recurringSeriesId(source.id);
     var current = source;
     while (true) {
       final next = _nextOf(current);
