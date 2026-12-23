@@ -32,6 +32,8 @@ class MainScreen extends HookConsumerWidget {
         }
       },
       child: Scaffold(
+        // 탭 화면이 반투명 탭 바 밑까지 이어지게 합니다. 바에 가리는 만큼은 각 화면이 아래 여백으로 비웁니다.
+        extendBody: true,
         // 탭 화면에는 앱바가 없어 상태바에 가리지 않게 위쪽만 비웁니다.
         body: SafeArea(
           bottom: false,

@@ -245,5 +245,5 @@ The geometric framework establishes soft, human-friendly corners while maintaini
 ### Bottom Navigation Bar
 - **Configuration:** 5 pinned destinations: 홈 (Home), 내역 (Transactions), 분석 (Analytics), 프로젝트 (Projects), 설정 (Settings).
 - **Dimensions:** 56px height + dynamic bottom safe-area padding.
-- **Styling:** Frosted white container (`#FFFFFF` with 95% opacity and `backdrop-filter: blur(12px)`), separated by a 1px top border of `#E2E8F0`.
+- **Styling:** Floating frosted-glass pill — inset 16px from the screen sides and 8px above the bottom safe area, fully rounded (`rounded-full`). Surface color at 55% opacity over a `blur(20px)` backdrop, a 1px hairline in the text color at 12% opacity, and a soft drop shadow (`0 8px 24px` scrim at 18%). Tab screens extend under the bar (`extendBody`) and pad their last item by the bar's height so nothing stays hidden.
 - **Active State:** Icon and label in `#0F172A` with a micro 4px indigo dot indicator underneath; inactive items render in `#94A3B8`.

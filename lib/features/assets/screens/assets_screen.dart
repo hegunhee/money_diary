@@ -367,8 +367,12 @@ class AssetsScreen extends HookConsumerWidget {
                     ),
                   ),
                 ],
-                const SliverPadding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.gutter),
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom:
+                        AppSpacing.gutter +
+                        MediaQuery.paddingOf(context).bottom,
+                  ),
                 ),
               ],
             ),
