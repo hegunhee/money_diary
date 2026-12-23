@@ -9,6 +9,7 @@ import 'package:money_diary/shared/repositories/ledger_repository.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 
 import '../helpers/pump_app.dart';
+import '../helpers/sample_ledger.dart';
 
 void main() {
   test('프로젝트를 지우면 묶여 있던 거래는 남고 태그만 떼어진다', () async {
@@ -79,5 +80,32 @@ void main() {
     expect(find.text('2026 일본 여행'), findsOneWidget);
     // 기록은 그대로 남아 합계가 보입니다.
     expect(find.textContaining('₩ 680,000'), findsOneWidget);
+  });
+
+  testWidgets('보관한 프로젝트를 고쳐 저장해도 보관된 채로 남는다', (tester) async {
+    tester.view.physicalSize = const Size(430, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final sample = buildSampleLedger(designToday);
+    await pumpApp(
+      tester,
+      const ProjectsScreen(),
+      book: sample.copyWith(
+        projects: [
+          for (final project in sample.projects)
+            project.withArchived(isArchived: true),
+        ],
+      ),
+    );
+    expect(find.text('보관됨 1'), findsOneWidget);
+
+    await tester.tap(find.text('2026 일본 여행'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '2026 오사카 여행');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('보관됨 1'), findsOneWidget);
+    expect(find.text('진행 중 1'), findsNothing);
   });
 }

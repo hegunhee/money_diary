@@ -95,6 +95,7 @@ class ProjectEditSheet extends HookConsumerWidget {
                 startDate: period.value.start,
                 endDate: period.value.end,
                 budget: parseWon(budget.text),
+                isArchived: editing?.isArchived ?? false,
               ),
             ),
       );
