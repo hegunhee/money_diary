@@ -260,7 +260,7 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_riverpod:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_riverpod
       sha256: "9255e1e3ad6e38906a1b4f8287678f95f378744c5b46b1985588543f3f19046e"
@@ -590,7 +590,7 @@ packages:
     source: hosted
     version: "2.3.0"
   pedantic_mono:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: pedantic_mono
       sha256: e33bbdd7f7dcc2d6636a21251837b4399a79cd6b769e0f9fdd154b699a74c2e4
