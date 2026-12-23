@@ -28,10 +28,26 @@ class LedgerRepository {
 
   Future<Box<Map<dynamic, dynamic>>> _box(String name) => Hive.openBox(name);
 
-  /// 가계부가 한 번이라도 저장된 적이 있는지 여부
+  /// 가계부가 한 번이라도 저장된 적이 있는지 여부. 설정 상자만 비거나 깨져도 거래·자산
+  /// 같은 데이터가 남아 있으면 저장된 것으로 봅니다.
   Future<bool> isInitialized() async {
     final settings = await Hive.openBox<Object>(_settings);
-    return settings.get(_initialized) == true;
+    return settings.get(_initialized) == true || await _hasData();
+  }
+
+  Future<bool> _hasData() async {
+    for (final name in [
+      _entries,
+      _assets,
+      _projects,
+      _categories,
+      _assetCategories,
+    ]) {
+      if ((await _box(name)).isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// 저장된 가계부 전체를 읽습니다.
@@ -70,32 +86,31 @@ class LedgerRepository {
     );
   }
 
-  /// 가계부 전체를 덮어씁니다.
-  Future<void> replace(LedgerBook book) async {
-    final entries = await _box(_entries);
-    final assets = await _box(_assets);
-    final projects = await _box(_projects);
+  /// 비어 있는 가계부에 처음 내용을 씁니다.
+  ///
+  /// 거래·자산 같은 데이터가 하나라도 남아 있으면 아무것도 지우거나 덮어쓰지 않고, 저장된
+  /// 적이 있다고만 표시합니다.
+  Future<void> seed(LedgerBook book) async {
     final settings = await Hive.openBox<Object>(_settings);
-    await entries.clear();
-    await assets.clear();
-    await projects.clear();
-    final categories = await _box(_categories);
-    await categories.clear();
-    await categories.putAll({
-      for (final c in book.categories) c.id: c.toJson(),
-    });
-    final assetCategories = await _box(_assetCategories);
-    await assetCategories.clear();
-    await assetCategories.putAll({
-      for (final c in book.assetCategories) c.id: c.toJson(),
-    });
-    await entries.putAll({for (final e in book.entries) e.id: e.toJson()});
-    await assets.putAll({for (final a in book.assets) a.id: a.toJson()});
-    await projects.putAll({for (final p in book.projects) p.id: p.toJson()});
-    await settings.putAll({
-      _monthlyBudget: book.monthlyBudget,
-      _initialized: true,
-    });
+    if (!await _hasData()) {
+      await (await _box(_categories)).putAll({
+        for (final c in book.categories) c.id: c.toJson(),
+      });
+      await (await _box(_assetCategories)).putAll({
+        for (final c in book.assetCategories) c.id: c.toJson(),
+      });
+      await (await _box(_projects)).putAll({
+        for (final p in book.projects) p.id: p.toJson(),
+      });
+      await (await _box(_entries)).putAll({
+        for (final e in book.entries) e.id: e.toJson(),
+      });
+      await (await _box(_assets)).putAll({
+        for (final a in book.assets) a.id: a.toJson(),
+      });
+      await settings.put(_monthlyBudget, book.monthlyBudget);
+    }
+    await settings.put(_initialized, true);
   }
 
   /// 거래 한 건과, 그 거래로 잔액이 바뀐 자산을 함께 저장합니다.
