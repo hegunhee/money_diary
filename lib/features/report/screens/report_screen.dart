@@ -88,8 +88,8 @@ class ReportScreen extends HookConsumerWidget {
             [
               for (final share in assets)
                 (entry) =>
-                    entry.assetId == share.asset.id ||
-                    entry.toAssetId == share.asset.id,
+                    entry.type == EntryType.expense &&
+                    entry.assetId == share.asset.id,
             ],
             index,
           );
@@ -97,7 +97,9 @@ class ReportScreen extends HookConsumerWidget {
             [for (final (project, _) in projects) project.name],
             [
               for (final (project, _) in projects)
-                (entry) => entry.projectId == project.id,
+                (entry) =>
+                    entry.type == EntryType.expense &&
+                    entry.projectId == project.id,
             ],
             index,
           );
