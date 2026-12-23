@@ -86,4 +86,27 @@ void main() {
       isEmpty,
     );
   });
+
+  test('거래를 동시에 두 건 더해도 둘 다 상태와 잔액에 남는다', () async {
+    final container = _container(_rentBook());
+    await container.read(ledgerProvider.future);
+    final controller = container.read(ledgerProvider.notifier);
+    LedgerEntry lunch(String id) => LedgerEntry(
+      id: id,
+      type: EntryType.expense,
+      amount: 10,
+      title: '점심',
+      occurredAt: DateTime(2026, 3, 18, 12),
+      assetId: 'bank',
+    );
+
+    await Future.wait([
+      controller.addEntry(lunch('a')),
+      controller.addEntry(lunch('b')),
+    ]);
+
+    final after = container.read(ledgerProvider).requireValue;
+    expect(after.entries.map((entry) => entry.id), containsAll(['a', 'b']));
+    expect(after.assetById('bank')!.balance, -370);
+  });
 }
