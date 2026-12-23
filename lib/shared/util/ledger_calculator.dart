@@ -312,9 +312,15 @@ List<AssetAccount> moveAsset(
   ];
 }
 
-/// [month]의 날 수로 나눈 하루 평균 지출입니다.
-int dailyAverage(int expense, DateTime month) =>
-    expense ~/ DateTime(month.year, month.month + 1, 0).day;
+/// [month]의 하루 평균 지출입니다.
+///
+/// 지난 달은 그 달의 날 수로, [today]가 속한 이번 달은 오늘까지 지난 날 수(오늘 포함)로
+/// 나눕니다.
+int dailyAverage(int expense, DateTime month, DateTime today) {
+  final current = month.year == today.year && month.month == today.month;
+  return expense ~/
+      (current ? today.day : DateTime(month.year, month.month + 1, 0).day);
+}
 
 /// 예산에서 쓴 비율 (0 이상). 예산이 없으면 0입니다.
 double budgetUsage(int expense, int budget) =>

@@ -36,6 +36,7 @@ class ReportScreen extends HookConsumerWidget {
     final tab = useState(ReportTab.category);
     final ledger = ref.watch(ledgerProvider);
     final month = ref.watch(selectedMonthProvider);
+    final today = ref.watch(todayProvider);
 
     // 몫 하나를 열되, 같은 기준의 다른 몫으로도 옮겨 갈 수 있게 함께 넘깁니다.
     void openShare(
@@ -192,7 +193,11 @@ class ReportScreen extends HookConsumerWidget {
                                       'report.daily_average'.tr(
                                         args: [
                                           wonLabel(
-                                            dailyAverage(totals.expense, month),
+                                            dailyAverage(
+                                              totals.expense,
+                                              month,
+                                              today,
+                                            ),
                                           ),
                                         ],
                                       ),
