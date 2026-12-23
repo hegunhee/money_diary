@@ -13,6 +13,7 @@ class LedgerBook {
     this.categories = const [],
     this.assetCategories = const [],
     this.monthlyBudget = 0,
+    this.skippedOccurrences = const {},
   });
 
   final List<LedgerEntry> entries;
@@ -37,6 +38,9 @@ class LedgerBook {
   /// 한 달 지출 예산(원). 정하지 않았으면 0입니다.
   final int monthlyBudget;
 
+  /// 반복으로 다시 만들지 않을 회차 id. 반복은 이어 가되 그 회차만 지웠을 때 남습니다.
+  final Set<String> skippedOccurrences;
+
   LedgerBook copyWith({
     List<LedgerEntry>? entries,
     List<AssetAccount>? assets,
@@ -44,6 +48,7 @@ class LedgerBook {
     List<LedgerCategory>? categories,
     List<AssetCategory>? assetCategories,
     int? monthlyBudget,
+    Set<String>? skippedOccurrences,
   }) => LedgerBook(
     entries: entries ?? this.entries,
     assets: assets ?? this.assets,
@@ -51,6 +56,7 @@ class LedgerBook {
     categories: categories ?? this.categories,
     assetCategories: assetCategories ?? this.assetCategories,
     monthlyBudget: monthlyBudget ?? this.monthlyBudget,
+    skippedOccurrences: skippedOccurrences ?? this.skippedOccurrences,
   );
 
   /// [type]의 거래에서 고를 수 있는 카테고리. 기본 카테고리 뒤에 사용자가 더한 것이 옵니다.
