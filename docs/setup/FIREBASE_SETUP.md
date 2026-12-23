@@ -54,7 +54,7 @@ flutter run
 1. [Firebase Console](https://console.firebase.google.com/) 접속
 2. 프로젝트 선택 > 프로젝트 설정(⚙️)
 3. 내 앱 > Android 앱 선택
-4. 패키지 이름 확인: `com.example.template` (또는 실제 패키지명)
+4. 패키지 이름 확인: `gunhee.money.diary`
 5. **`google-services.json` 다운로드**
 6. 파일을 `android/app/` 디렉토리에 복사
 
@@ -63,7 +63,7 @@ flutter run
 1. [Firebase Console](https://console.firebase.google.com/) 접속
 2. 프로젝트 선택 > 프로젝트 설정(⚙️)
 3. 내 앱 > iOS 앱 선택
-4. Bundle ID 확인
+4. Bundle ID 확인: `gunhee.money.diary`
 5. **`GoogleService-Info.plist` 다운로드**
 6. Xcode에서 `ios/Runner/` 디렉토리에 추가
    - Runner 프로젝트에서 우클릭 > Add Files to "Runner"
