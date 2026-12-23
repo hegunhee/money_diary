@@ -32,78 +32,96 @@ class AppBottomNavigation extends ConsumerWidget {
     // 화면 아래에 둥글게 떠 있는 유리 바. 탭 화면이 이 바 밑과 둘레까지 이어져(MainScreen 의 extendBody)
     // 흐린 내용이 비쳐 보입니다.
     final shape = BorderRadius.circular(AppRadius.full);
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.gutter,
-          0,
-          AppSpacing.gutter,
-          AppSpacing.sm,
+    // 바 둘레와 시스템 내비게이션 영역으로 지나가는 내용은 아래로 갈수록 화면 바탕색에 묻히게 합니다.
+    // 그렇지 않으면 시스템 버튼 뒤로 목록 글자가 또렷이 비칩니다.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.6],
+          colors: [
+            colors.background.withValues(alpha: 0),
+            colors.background,
+          ],
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: shape,
-            boxShadow: [
-              BoxShadow(
-                color: colors.scrim.withValues(alpha: 0.18),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.gutter,
+            0,
+            AppSpacing.gutter,
+            AppSpacing.sm,
           ),
-          child: ClipRRect(
-            borderRadius: shape,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surface.withValues(alpha: _surfaceOpacity),
-                  borderRadius: shape,
-                  // 유리 가장자리에 빛이 맺힌 것처럼 글자색을 옅게 깐 선을 두릅니다(라이트는 어둡게, 다크는 밝게).
-                  border: Border.all(
-                    color: colors.textPrimary.withValues(alpha: 0.12),
-                  ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              boxShadow: [
+                BoxShadow(
+                  color: colors.scrim.withValues(alpha: 0.18),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
                 ),
-                child: SizedBox(
-                  height: _height,
-                  child: Row(
-                    children: [
-                      for (final tab in MainTab.values)
-                        Expanded(
-                          child: Semantics(
-                            button: true,
-                            selected: tab == selected,
-                            child: InkResponse(
-                              onTap: () => ref
-                                  .read(mainTabProvider.notifier)
-                                  .select(tab),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    _icon(tab),
-                                    size: 24,
-                                    color: tab == selected
-                                        ? colors.primary
-                                        : colors.textSecondary,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'nav.${tab.name}'.tr(),
-                                    style: AppTypography.labelSm.copyWith(
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: shape,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: _blurSigma,
+                  sigmaY: _blurSigma,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface.withValues(alpha: _surfaceOpacity),
+                    borderRadius: shape,
+                    // 유리 가장자리에 빛이 맺힌 것처럼 글자색을 옅게 깐 선을 두릅니다(라이트는 어둡게, 다크는 밝게).
+                    border: Border.all(
+                      color: colors.textPrimary.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  child: SizedBox(
+                    height: _height,
+                    child: Row(
+                      children: [
+                        for (final tab in MainTab.values)
+                          Expanded(
+                            child: Semantics(
+                              button: true,
+                              selected: tab == selected,
+                              child: InkResponse(
+                                onTap: () => ref
+                                    .read(mainTabProvider.notifier)
+                                    .select(tab),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      _icon(tab),
+                                      size: 24,
                                       color: tab == selected
                                           ? colors.primary
                                           : colors.textSecondary,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'nav.${tab.name}'.tr(),
+                                      style: AppTypography.labelSm.copyWith(
+                                        color: tab == selected
+                                            ? colors.primary
+                                            : colors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
