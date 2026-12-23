@@ -6,7 +6,7 @@ AI 에이전트(Claude Code · Codex 등)가 이 저장소에서 일할 때 먼�
 | 문서 | 내용 |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | 코딩 규약의 원문(Provider · 디자인 시스템 · 네이밍 · 모델 · 금지 · 테스트 · 커밋·PR) |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 앱 구조 — 레이어, 상태관리, 로컬 저장, 화면 이동, 주요 흐름 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 코드 지도 — 어디에 무엇이 있는지, 깨면 안 되는 경계 |
 | [mistakes.md](mistakes.md) | 이 저장소에서 실제로 있었던 실수와 지금의 규칙 |
 | [README.md](README.md) | 실행 방법과 환경 설정 링크 |
 | [docs/design/DESIGN.md](docs/design/DESIGN.md) · `docs/design/screens/` | 디자인 기준과 화면별 시안 |
@@ -51,37 +51,29 @@ git ls-files '*.dart' | xargs fvm dart format --output=none --set-exit-if-change
   대신 커밋해 주지 않으니 로컬에서 고쳐 다시 푸시합니다. 표는 [CLAUDE.md](CLAUDE.md#ci-githubworkflows).
 - Flutter 버전을 올릴 땐 `.fvmrc` 와 `.github/workflows/` 네 파일의 `flutter-version` 을 함께 고칩니다.
 
-## 폴더 구조
+## 어디부터 볼까
 
-```
-lib/
-├── main.dart · setup.dart   # 시작점 · 외부 서비스(Firebase) 초기화
-├── core/themes/             # 색·글자·간격·레이아웃 토큰과 ThemeData
-├── shared/                  # 여러 feature 가 쓰는 모델·저장소·컨트롤러·계산·위젯
-└── features/<feature>/      # main · home · entry · report · projects · assets
-test/
-├── architecture/            # *State 허가 목록 검사
-├── features/                # 화면 테스트
-├── shared/                  # 계산·저장소 테스트
-└── helpers/                 # pumpApp · FakeLedgerRepository · 시안 예시 가계부
-```
+폴더별 역할과 경계는 [ARCHITECTURE.md](ARCHITECTURE.md) 의 코드 지도에 있습니다. 자주 찾는 곳만 적습니다.
 
-의존은 `features → shared → core` 한 방향입니다. 자세한 설명은 [ARCHITECTURE.md](ARCHITECTURE.md).
+| 찾는 것 | 파일 |
+|---|---|
+| 가계부 읽기·쓰기(거래 · 자산 · 예산 · 반복 거래) | `lib/shared/controllers/ledger_controller.dart` |
+| 로컬 DB(Hive) | `lib/shared/repositories/ledger_repository.dart` |
+| 합계·잔액·반복 회차 계산 | `lib/shared/util/ledger_calculator.dart` · 테스트 `test/shared/ledger_calculator_test.dart` |
+| 색·글자·간격 토큰 | `lib/core/themes/` |
+| 공용 위젯 | `lib/shared/widgets/` |
+| 문구 | `assets/translations/ko.json` · `en.json` |
+| 화면 테스트 준비(가짜 저장소 · 고정 날짜) | `test/helpers/pump_app.dart` |
+| 허가된 `*State` 목록 | `state_allowlist.txt` |
 
-## 코딩 규칙 요약
+## 코딩 규칙
 
-원문과 예외는 [CLAUDE.md](CLAUDE.md) 에 있습니다. 자주 걸리는 것만 추립니다.
+원문은 [CLAUDE.md](CLAUDE.md) 입니다. 검사가 잡지 못해 자주 놓치는 것만 적습니다.
 
-- 컨트롤러 상태는 **모델 그대로**(`LedgerBook` 등). 감싸는 State 클래스·record 묶음 금지.
-  꼭 필요하면 `state_allowlist.txt` 에 이유와 함께 올립니다(`test/architecture/state_allowlist_test.dart` 가 검사).
-- 화면에서만 쓰는 값은 훅(`useState` …). `setState` · `StatefulWidget` · `StateNotifierProvider` · `provider` 패키지 금지.
-- 색은 `context.colors`, 글자는 `AppTypography`, 간격은 `AppSpacing`/`AppRadius`. hex·`fontSize`·문자열 하드코딩 금지.
-- 문자열은 `'feature.component.text'.tr()`. 키를 더하면 `assets/translations/ko.json` · `en.json` 양쪽에.
-- 금액은 원 단위 `int`. 합계·비율 계산은 `lib/shared/util/` 의 순수 함수에. **이체는 수입·지출 합계와 통계에 넣지 않습니다.**
-- 저장 실패는 스낵바가 아니라 작업 영역 안(`AppErrorView` · `InlineErrorText`). 삭제는 확인 창을 거칩니다.
-- 테스트는 막는 회귀를 한 문장으로 말할 수 있을 때만 더합니다. 화면 테스트는
-  `test/helpers/pump_app.dart` 의 `FakeLedgerRepository` 와 고정한 `todayProvider` 로 돌립니다.
-- 변경을 서술하는 주석(`// X 제거`, `// 이전엔…`)을 남기지 않습니다.
+- 금액은 원 단위 `int`, 계산은 `lib/shared/util/` 의 순수 함수에. **이체는 수입·지출 합계와 통계에 넣지 않습니다.**
+- 컨트롤러 상태는 모델 그대로(`LedgerBook`). 화면에서만 쓰는 값은 훅. `setState` · `StatefulWidget` 금지.
+- 색·글자·문자열 하드코딩 금지(`context.colors` · `AppTypography` · `'key'.tr()`). 키는 `ko.json` · `en.json` 양쪽에.
+- 테스트는 막는 회귀를 한 문장으로 말할 수 있을 때만 더합니다.
 
 ## 브랜치 · 커밋 · PR
 

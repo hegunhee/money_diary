@@ -78,7 +78,7 @@ choco install git -y
 dart pub global activate fvm
 
 # 4. 프로젝트 Flutter 버전 설치
-cd blueberry_template
+cd money_diary
 fvm install
 fvm flutter pub get
 ```
@@ -97,7 +97,7 @@ brew install cocoapods
 dart pub global activate fvm
 
 # 4. 프로젝트 Flutter 버전 설치
-cd blueberry_template
+cd money_diary
 fvm install
 fvm flutter pub get
 ```

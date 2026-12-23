@@ -103,7 +103,7 @@ fvm --version
 ### 1. 프로젝트 디렉토리로 이동
 
 ```bash
-cd blueberry_template
+cd money_diary
 ```
 
 ### 2. 프로젝트에 지정된 Flutter 버전 설치
@@ -148,7 +148,7 @@ fvm global 3.35.6
 
 1. **Settings (또는 Preferences)** > **Languages & Frameworks** > **Flutter**
 2. **Flutter SDK path**를 프로젝트의 `.fvm/flutter_sdk`로 설정
-   - 예: `/Users/username/blueberry_template/.fvm/flutter_sdk`
+   - 예: `/Users/username/money_diary/.fvm/flutter_sdk`
 
 ---
 

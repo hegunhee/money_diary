@@ -14,7 +14,8 @@ Flutter 단일 모듈이며 패키지 이름은 `money_diary` 입니다. **서�
 - 다국어 easy_localization (`ko` 기본 · `en`).
 - 엔트리포인트는 `lib/main.dart` 하나.
 - 언어: 문서·주석 모두 **한국어**.
-- 구조·패턴 상세는 [ARCHITECTURE.md](ARCHITECTURE.md), 실행 방법은 [README.md](README.md).
+- 코드 지도는 [ARCHITECTURE.md](ARCHITECTURE.md), 실행 방법은 [README.md](README.md),
+  에이전트용 첫 안내는 [AGENTS.md](AGENTS.md), 지난 실수와 지금의 규칙은 [mistakes.md](mistakes.md).
 - 디자인 기준은 [docs/design/DESIGN.md](docs/design/DESIGN.md) 와 `docs/design/screens/`
   의 화면별 시안(`screen.png` · `code.html`).
 
@@ -43,8 +44,8 @@ lib/
 ## Provider 규칙
 
 - 동기 상태 → `NotifierProvider`, 비동기 상태 → `AsyncNotifierProvider`.
-- 컨트롤러 상태는 **모델 그대로** — `LedgerEntry` · `List<LedgerEntry>` ·
-  `AsyncValue<List<LedgerEntry>>`.
+- 컨트롤러 상태는 **모델 그대로** — 예: 가계부 전체 `LedgerBook` · 하단 탭 `MainTab` ·
+  보는 달 `DateTime`.
   감싸는 State 클래스 금지(예외는 아래 모델 참고).
 - 화면에서만 쓰는 값(탭 · 입력값 · 펼침 · 임시 편집값 · 진행 중 플래그 · 애니메이션)은
   `HookConsumerWidget`(ref 불필요하면 `HookWidget`)의 `useState` ·
@@ -54,8 +55,9 @@ lib/
 - Provider 변수명은 camelCase + `Provider` 접미사.
 
 ```dart
-final ledgerProvider =
-    AsyncNotifierProvider<LedgerController, List<LedgerEntry>>(LedgerController.new);
+final ledgerProvider = AsyncNotifierProvider<LedgerController, LedgerBook>(
+  LedgerController.new,
+);
 ```
 
 ## 디자인 시스템
