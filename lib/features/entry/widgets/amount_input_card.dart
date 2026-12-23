@@ -32,6 +32,10 @@ class AmountInputCard extends StatelessWidget {
   static const _steps = [1000, 5000, 10000, 50000];
 
   void _set(int amount) {
+    // 금액 버튼으로도 입력칸처럼 12자리를 넘기지 않습니다.
+    if (amount > WonInputFormatter.maxAmount) {
+      return;
+    }
     final text = amount <= 0 ? '' : formatWon(amount);
     controller.value = TextEditingValue(
       text: text,
