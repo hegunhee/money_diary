@@ -7,7 +7,7 @@ import 'package:money_diary/core/themes/app_typography.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 
-/// 홈·내역·분석이 함께 보는 달을 앞뒤로 옮기는 선택기
+/// 홈·분석이 함께 보는 달을 앞뒤로 옮기는 선택기
 class MonthSelector extends ConsumerWidget {
   const MonthSelector({this.style, super.key});
 
