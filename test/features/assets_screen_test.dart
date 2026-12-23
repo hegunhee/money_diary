@@ -3,12 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/features/assets/screens/assets_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
+import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 
 import '../helpers/pump_app.dart';
+import '../helpers/sample_ledger.dart';
 
 void main() {
   testWidgets('자산을 더하면 순자산에 반영된다', (tester) async {
@@ -178,5 +180,38 @@ void main() {
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
     expect(find.text('₩ ${formatWon(spent)} / ₩ 1,000,000'), findsOneWidget);
+  });
+
+  testWidgets('잔액이 음수인 자산은 이름만 고쳐 저장해도 음수로 남는다', (tester) async {
+    tester.view.physicalSize = const Size(430, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final sample = buildSampleLedger(designToday);
+    await pumpApp(
+      tester,
+      const AssetsScreen(),
+      book: sample.copyWith(
+        assets: [
+          for (final asset in sample.assets)
+            asset.id == 'cash' ? asset.withBalance(-10000) : asset,
+        ],
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AssetsScreen)),
+    );
+    AssetAccount cash() =>
+        container.read(ledgerProvider).value!.assetById('cash')!;
+
+    await tester.longPress(find.text('현금').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('자산 수정'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '지갑');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+
+    expect(cash().name, '지갑');
+    expect(cash().balance, -10000);
   });
 }
