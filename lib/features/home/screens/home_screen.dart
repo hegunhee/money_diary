@@ -64,11 +64,11 @@ class HomeScreen extends ConsumerWidget {
               : const <LedgerEntry>[];
           return AppContentWidth(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 AppSpacing.gutter,
                 0,
                 AppSpacing.gutter,
-                AppSpacing.xl,
+                AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
                 const Align(
