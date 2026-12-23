@@ -1,4 +1,4 @@
-package com.example.blueberry_template
+package gunhee.money.diary
 
 import io.flutter.embedding.android.FlutterActivity
 
