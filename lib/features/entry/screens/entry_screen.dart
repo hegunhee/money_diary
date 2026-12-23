@@ -13,6 +13,7 @@ import 'package:money_diary/features/entry/widgets/entry_section_card.dart';
 import 'package:money_diary/features/entry/widgets/entry_type_segment.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
+import 'package:money_diary/shared/models/entry_delete_choice.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
@@ -24,6 +25,7 @@ import 'package:money_diary/shared/widgets/app_fill_button.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
 import 'package:money_diary/shared/widgets/asset_edit_sheet.dart';
+import 'package:money_diary/shared/widgets/entry_delete_dialog.dart';
 import 'package:money_diary/shared/widgets/inline_error_text.dart';
 
 /// 거래 입력 — 지출·수입·이체 한 건을 적어 저장합니다. [entry]를 주면 그 거래를 고칩니다.
@@ -262,19 +264,24 @@ class EntryScreen extends HookConsumerWidget {
     }
 
     Future<void> delete() async {
-      final confirmed = await confirmDelete(
+      final choice = await askDeleteEntry(
         context,
+        ref,
+        editing!,
         message: 'entry.delete_confirm'.tr(),
-        confirmLabel: 'common.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
-      if (!confirmed || saving.value) {
+      if (choice == null || saving.value) {
         return;
       }
       saving.value = true;
       saveFailed.value = false;
       try {
-        await ref.read(ledgerProvider.notifier).deleteEntry(editing!);
+        await ref
+            .read(ledgerProvider.notifier)
+            .deleteEntry(
+              editing,
+              keepRecurring: choice == EntryDeleteChoice.skipOccurrence,
+            );
         if (context.mounted) {
           Navigator.of(context).pop();
         }

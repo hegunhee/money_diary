@@ -119,6 +119,9 @@ class LedgerEntry {
   /// 반복을 끈 거래. 다음 거래를 더 만들지 않습니다.
   LedgerEntry withoutRecurrence() => _copy(isRecurring: false);
 
+  /// 다음 거래를 만들 차례로 되돌린 거래
+  LedgerEntry asRecurrencePending() => _copy(recurrenceHandled: false);
+
   /// 다음 거래를 만들었다고 표시한 거래
   LedgerEntry asRecurrenceHandled() => _copy(recurrenceHandled: true);
 

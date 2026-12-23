@@ -6,6 +6,7 @@ import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
+import 'package:money_diary/shared/util/ledger_calculator.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -108,5 +109,26 @@ void main() {
     final after = container.read(ledgerProvider).requireValue;
     expect(after.entries.map((entry) => entry.id), containsAll(['a', 'b']));
     expect(after.assetById('bank')!.balance, -370);
+  });
+
+  test('다음 차례인 반복 회차만 지우면 그 회차는 다시 생기지 않고 다음 달부터 이어 등록된다', () async {
+    final container = _container(_rentBook());
+    final book = await container.read(ledgerProvider.future);
+    final controller = container.read(ledgerProvider.notifier);
+
+    await controller.deleteEntry(book.entries.last, keepRecurring: true);
+    await controller.registerDueRecurring();
+
+    final after = container.read(ledgerProvider).requireValue;
+    expect(after.entries.map((entry) => entry.id), ['rent', 'rent-r202602']);
+    expect(after.assetById('bank')!.balance, -250);
+    expect(
+      dueRecurringEntries(
+        after.entries,
+        DateTime(2026, 4, 12),
+        skipped: after.skippedOccurrences,
+      ).map((entry) => (entry.id, entry.recurrenceHandled)),
+      [('rent-r202602', true), ('rent-r202604', false)],
+    );
   });
 }

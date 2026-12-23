@@ -41,7 +41,11 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
 
   /// 매일·매주·매달 반복으로 지금까지 등록됐어야 할 거래를 만들어 저장합니다.
   Future<LedgerBook> _withDueRecurring(LedgerBook book) async {
-    final changed = dueRecurringEntries(book.entries, ref.read(todayProvider));
+    final changed = dueRecurringEntries(
+      book.entries,
+      ref.read(todayProvider),
+      skipped: book.skippedOccurrences,
+    );
     if (changed.isEmpty) {
       return book;
     }
@@ -116,17 +120,39 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   });
 
   /// 거래를 지우고 잔액을 되돌립니다.
-  Future<void> deleteEntry(LedgerEntry entry) => _serialized(() async {
-    final book = await future;
-    final assets = revertEntry(book.assets, entry);
-    await ref.read(ledgerRepositoryProvider).deleteEntry(entry.id, assets);
-    state = AsyncData(
-      book.copyWith(
-        entries: [...book.entries.where((e) => e.id != entry.id)],
-        assets: assets,
-      ),
-    );
-  });
+  ///
+  /// 다음 거래를 만들 차례인 반복 회차를 지우면 반복도 멈춥니다. [keepRecurring]이 true면
+  /// 이 회차만 다시 만들지 않게 남기고, 앞선 회차에 차례를 넘겨 반복을 이어 갑니다.
+  Future<void> deleteEntry(LedgerEntry entry, {bool keepRecurring = false}) =>
+      _serialized(() async {
+        final book = await future;
+        final assets = revertEntry(book.assets, entry);
+        final handover = keepRecurring && canSkipOccurrence(book.entries, entry)
+            ? previousOccurrence(book.entries, entry)!.asRecurrencePending()
+            : null;
+        final skipped = handover == null
+            ? null
+            : {...book.skippedOccurrences, entry.id};
+        await ref
+            .read(ledgerRepositoryProvider)
+            .deleteEntry(
+              entry.id,
+              assets,
+              changed: [?handover],
+              skippedOccurrences: skipped,
+            );
+        state = AsyncData(
+          book.copyWith(
+            entries: [
+              for (final other in book.entries)
+                if (other.id != entry.id)
+                  other.id == handover?.id ? handover! : other,
+            ],
+            assets: assets,
+            skippedOccurrences: skipped,
+          ),
+        );
+      });
 
   /// 자산을 더하거나 고칩니다.
   ///

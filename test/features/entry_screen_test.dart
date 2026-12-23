@@ -137,4 +137,40 @@ void main() {
     expect(repository.saved.single.detail, '외식');
     expect(find.text('kakao ${1500000 + 18200 - 20000}'), findsOneWidget);
   });
+
+  testWidgets('다음 차례인 반복 회차를 지우면 이 회차만 지울지 반복도 멈출지 고르게 한다', (tester) async {
+    tester.view.physicalSize = const Size(430, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final sample = buildSampleLedger(designToday);
+    final first = LedgerEntry(
+      id: 'rent',
+      type: EntryType.expense,
+      amount: 350000,
+      title: '월세',
+      occurredAt: DateTime(2026, 2, 1, 9),
+      assetId: 'shinhan-bank',
+      isRecurring: true,
+      recurrenceHandled: true,
+    );
+    final pending = first.asNextOccurrence(
+      id: 'rent-r202603',
+      occurredAt: DateTime(2026, 3, 1, 9),
+    );
+    final repository = await pumpApp(
+      tester,
+      EntryScreen(entry: pending),
+      book: sample.copyWith(entries: [first, pending]),
+    );
+
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    expect(find.text('삭제하고 반복 멈추기'), findsOneWidget);
+    await tester.tap(find.text('이 회차만 삭제'));
+    await tester.pumpAndSettle();
+
+    expect(repository.deleted, ['rent-r202603']);
+    expect(repository.saved.single.id, 'rent');
+    expect(repository.saved.single.recurrenceHandled, isFalse);
+  });
 }
