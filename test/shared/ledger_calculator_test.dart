@@ -298,4 +298,18 @@ void main() {
     expect(projectDailyAllowance(trip, 900000, DateTime(2026, 12, 12)), 0);
     expect(projectDailyAllowance(trip, 1200000, DateTime(2026, 12, 6)), 0);
   });
+
+  test('완전히 지운 자산의 지출은 결제 수단 몫의 비율 합계에서 빠진다', () {
+    final shares = assetShares(
+      [
+        _entry(EntryType.expense, 3000),
+        _entry(EntryType.expense, 1000, to: 'gone'),
+      ],
+      const [
+        AssetAccount(id: 'bank', name: '통장', kind: AssetKind.bank, balance: 0),
+      ],
+    );
+
+    expect(shares.single.ratio, 1);
+  });
 }
