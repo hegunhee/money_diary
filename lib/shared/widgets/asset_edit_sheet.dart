@@ -91,7 +91,7 @@ class AssetEditSheet extends HookConsumerWidget {
                 name: trimmed,
                 kind: category.value.kind,
                 customCategory: category.value.isCustom ? category.value : null,
-                balance: parseWon(balance.text),
+                balance: parseSignedWon(balance.text),
                 monthlyBudget: base?.monthlyBudget ?? 0,
               ),
             );
@@ -161,8 +161,9 @@ class AssetEditSheet extends HookConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         TextField(
           controller: balance,
-          keyboardType: TextInputType.number,
-          inputFormatters: [WonInputFormatter()],
+          // 마이너스 통장처럼 잔액이 음수인 자산도 적을 수 있게 '-'가 있는 자판을 띄웁니다.
+          keyboardType: const TextInputType.numberWithOptions(signed: true),
+          inputFormatters: [WonInputFormatter(allowNegative: true)],
           decoration: appInputDecoration(
             context,
             label: category.value.kind.countsTowardNetWorth
