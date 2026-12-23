@@ -42,7 +42,9 @@ class ProjectCard extends StatelessWidget {
     final ended = project.endDate.isBefore(
       DateTime(today.year, today.month, today.day),
     );
-    final days = project.endDate.difference(project.startDate).inDays;
+    final daily = project.isArchived
+        ? 0
+        : projectDailyAllowance(project, spent, today);
     final daysLeft = DateTime(
       project.startDate.year,
       project.startDate.month,
@@ -157,10 +159,10 @@ class ProjectCard extends StatelessWidget {
                     remaining < 0 ? colors.expense : colors.textPrimary,
                   ),
                 ),
-                if (remaining > 0 && days > 0 && !ended && !project.isArchived)
+                if (daily > 0)
                   Text(
                     'project.daily'.tr(
-                      args: [wonSymbolLabel(remaining ~/ days)],
+                      args: [wonSymbolLabel(daily)],
                     ),
                     style: small(colors.textPrimary),
                   ),

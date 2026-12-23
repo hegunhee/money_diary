@@ -2,6 +2,7 @@ import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/ledger_summary.dart';
+import 'package:money_diary/shared/models/project.dart';
 
 /// [month]가 속한 달의 거래만 고릅니다.
 List<LedgerEntry> entriesInMonth(List<LedgerEntry> entries, DateTime month) => [
@@ -131,6 +132,18 @@ int projectSpent(Iterable<LedgerEntry> entries, String projectId) {
     }
   }
   return spent;
+}
+
+/// 프로젝트의 남은 예산을 남은 날 수(오늘과 마지막 날 포함)로 나눈 하루 권장 금액입니다.
+///
+/// 시작 전이면 기간 전체 날 수로 나눕니다. 이미 끝났거나 남은 예산이 없으면 0입니다.
+int projectDailyAllowance(Project project, int spent, DateTime today) {
+  DateTime day(DateTime at) => DateTime.utc(at.year, at.month, at.day);
+  final remaining = project.budget - spent;
+  final start = day(project.startDate);
+  final from = day(today).isAfter(start) ? day(today) : start;
+  final days = day(project.endDate).difference(from).inDays + 1;
+  return remaining <= 0 || days <= 0 ? 0 : remaining ~/ days;
 }
 
 /// [from]의 다음 달 같은 날입니다. 그 달에 [day]일이 없으면 말일로 당깁니다.

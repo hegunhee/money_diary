@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
+import 'package:money_diary/shared/models/project.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 
 import '../helpers/sample_ledger.dart';
@@ -275,5 +276,26 @@ void main() {
         100,
       );
     });
+  });
+
+  test('일일 권장 금액은 남은 예산을 오늘과 마지막 날을 포함한 남은 날 수로 나눈다', () {
+    final trip = Project(
+      id: 'trip',
+      name: '여행',
+      startDate: DateTime(2026, 12, 2),
+      endDate: DateTime(2026, 12, 11),
+      budget: 1000000,
+    );
+
+    // 시작 전에는 열흘 전체로 나눕니다.
+    expect(projectDailyAllowance(trip, 0, DateTime(2026, 11, 20)), 100000);
+    // 9일째에는 10일·11일 이틀이 남습니다.
+    expect(
+      projectDailyAllowance(trip, 900000, DateTime(2026, 12, 10, 15)),
+      50000,
+    );
+    expect(projectDailyAllowance(trip, 900000, DateTime(2026, 12, 11)), 100000);
+    expect(projectDailyAllowance(trip, 900000, DateTime(2026, 12, 12)), 0);
+    expect(projectDailyAllowance(trip, 1200000, DateTime(2026, 12, 6)), 0);
   });
 }
