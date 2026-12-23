@@ -64,6 +64,9 @@
     "recurring_badge": "정기",
     "asset_move": "자산이동",
     "delete_confirm": "'{title}' {amount} 내역을 지울까요? 자산 잔액도 함께 되돌립니다.",
+    "delete_recurring_hint": "반복으로 다음 내역을 등록할 차례인 회차예요. 이 회차만 지우면 다음 회차부터 그대로 등록되고, 반복을 멈추면 더 등록하지 않아요.",
+    "delete_recurring_once": "이 회차만 삭제",
+    "delete_recurring_stop": "삭제하고 반복 멈추기",
     "transfer_count": "(이체 {}건)"
   },
   "home": {

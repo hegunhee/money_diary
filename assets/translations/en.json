@@ -64,6 +64,9 @@
     "recurring_badge": "Recurring",
     "asset_move": "Transfer",
     "delete_confirm": "Delete '{title}' {amount}? Account balances will be restored too.",
+    "delete_recurring_hint": "This occurrence schedules the next one. Delete only this one to keep repeating, or stop the repeat as well.",
+    "delete_recurring_once": "Delete this one only",
+    "delete_recurring_stop": "Delete and stop repeating",
     "transfer_count": "({} transfers)"
   },
   "home": {
