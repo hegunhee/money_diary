@@ -39,20 +39,24 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
     return _withDueRecurring(await repository.load());
   }
 
-  /// 매달 반복으로 지금까지 등록됐어야 할 거래를 만들어 저장합니다.
+  /// 매일·매주·매달 반복으로 지금까지 등록됐어야 할 거래를 만들어 저장합니다.
   Future<LedgerBook> _withDueRecurring(LedgerBook book) async {
     final changed = dueRecurringEntries(book.entries, ref.read(todayProvider));
     if (changed.isEmpty) {
       return book;
     }
-    final existing = {for (final entry in book.entries) entry.id};
+    final byId = {for (final entry in book.entries) entry.id: entry};
     var assets = book.assets;
     var entries = book.entries;
     for (final entry in changed) {
-      // 새로 만든 거래만 잔액에 반영합니다. 원래 거래는 표시만 바뀝니다.
-      if (!existing.contains(entry.id)) {
-        assets = applyEntry(assets, entry);
+      // 같은 id의 거래(표시만 바뀐 원래 거래, 날짜를 당겨 겹친 회차)는 되돌린 뒤 새 값으로
+      // 반영해, 덮어써도 잔액이 거래와 어긋나지 않게 합니다.
+      final old = byId[entry.id];
+      if (old != null) {
+        assets = revertEntry(assets, old);
       }
+      assets = applyEntry(assets, entry);
+      byId[entry.id] = entry;
       entries = _upsert(entries, entry, (e) => e.id);
     }
     await ref.read(ledgerRepositoryProvider).saveEntries(changed, assets);
@@ -79,17 +83,34 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   }
 
   /// 거래를 고칩니다. 예전 값으로 반영했던 잔액을 되돌린 뒤 새 값으로 다시 반영합니다.
+  ///
+  /// 반복 거래의 반복을 끄면, 어느 회차에서 껐든 같은 시리즈에서 다음 거래를 만들 차례인
+  /// 회차의 반복도 함께 꺼 시리즈 전체를 멈춥니다.
   Future<void> updateEntry(LedgerEntry entry) async {
     final book = await future;
     final old = book.entries.firstWhere((other) => other.id == entry.id);
     final assets = applyEntry(revertEntry(book.assets, old), entry);
-    await ref.read(ledgerRepositoryProvider).saveEntry(entry, assets);
+    final series = recurringSeriesId(entry.id);
+    final stopped = [
+      if (old.isRecurring && !entry.isRecurring)
+        for (final other in book.entries)
+          if (other.id != entry.id &&
+              other.isRecurring &&
+              !other.recurrenceHandled &&
+              recurringSeriesId(other.id) == series)
+            other.withoutRecurrence(),
+    ];
+    await ref.read(ledgerRepositoryProvider).saveEntries([
+      entry,
+      ...stopped,
+    ], assets);
+    var entries = book.entries;
+    for (final changed in [entry, ...stopped]) {
+      entries = _upsert(entries, changed, (e) => e.id);
+    }
     state = AsyncData(
       await _withDueRecurring(
-        book.copyWith(
-          entries: _upsert(book.entries, entry, (e) => e.id),
-          assets: assets,
-        ),
+        book.copyWith(entries: entries, assets: assets),
       ),
     );
   }
