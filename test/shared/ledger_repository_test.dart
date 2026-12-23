@@ -12,6 +12,22 @@ import 'package:money_diary/shared/util/ledger_calculator.dart';
 
 import '../helpers/sample_ledger.dart';
 
+/// 쓸 내용을 기록한 뒤 거래 상자만 쓰고 앱이 죽은 것처럼 멈추는 저장소
+class _InterruptedRepository extends LedgerRepository {
+  @override
+  Future<void> applyWrite(Map<dynamic, dynamic> write) async {
+    final puts = write['put'] as Map<dynamic, dynamic>;
+    final entries = await Hive.openBox<Map<dynamic, dynamic>>(
+      'ledger_entries',
+    );
+    await entries.putAll({
+      for (final row in (puts['ledger_entries'] as Map).entries)
+        row.key: row.value as Map<dynamic, dynamic>,
+    });
+    throw StateError('앱이 죽음');
+  }
+}
+
 void main() {
   late Directory directory;
 
@@ -176,5 +192,34 @@ void main() {
     final book = await repository.load();
     expect(book.entries, hasLength(sample.entries.length));
     expect(book.assets, hasLength(sample.assets.length));
+  });
+
+  test('거래만 쓰고 잔액을 쓰기 전에 멈춰도 다시 열면 거래와 잔액이 함께 반영된다', () async {
+    final sample = buildSampleLedger(DateTime(2026, 3, 18));
+    await LedgerRepository().seed(sample);
+    final lunch = LedgerEntry(
+      id: 'lunch',
+      type: EntryType.expense,
+      amount: 9000,
+      title: '점심',
+      occurredAt: DateTime(2026, 3, 18, 12),
+      assetId: 'cash',
+    );
+    await expectLater(
+      _InterruptedRepository().saveEntry(
+        lunch,
+        applyEntry(sample.assets, lunch),
+      ),
+      throwsStateError,
+    );
+    await Hive.close();
+    Hive.init(directory.path);
+
+    final book = await LedgerRepository().load();
+    expect(book.entries.where((entry) => entry.id == 'lunch'), hasLength(1));
+    expect(
+      book.assetById('cash')!.balance,
+      sample.assetById('cash')!.balance - 9000,
+    );
   });
 }
