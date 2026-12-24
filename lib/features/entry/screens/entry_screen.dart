@@ -19,6 +19,7 @@ import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/entry_delete_choice.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
+import 'package:money_diary/shared/repositories/analytics_repository.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/util/won_format.dart';
@@ -266,6 +267,9 @@ class EntryScreen extends HookConsumerWidget {
         await (editing == null
             ? controller.addEntry(draft)
             : controller.updateEntry(draft));
+        ref
+            .read(analyticsRepositoryProvider)
+            .entrySaved(draft.type, isEdit: editing != null);
         // 저장이 끝났다는 것을 손끝으로도 알려, 화면이 바뀌지 않는 「계속 입력」에서도 저장된 것을 압니다.
         unawaited(HapticFeedback.mediumImpact());
         if (!context.mounted) {

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/controllers/account_controller.dart';
+import 'package:money_diary/shared/repositories/analytics_repository.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
 
@@ -35,6 +36,7 @@ Future<bool> connectGoogle(BuildContext context, WidgetRef ref) async {
     final last = await account.lastBackupAt();
     if (last == null) {
       await account.uploadThisPhone();
+      ref.read(analyticsRepositoryProvider).googleConnected(restored: false);
       return true;
     }
     if (!context.mounted) {
@@ -42,6 +44,7 @@ Future<bool> connectGoogle(BuildContext context, WidgetRef ref) async {
     }
     if (await _askRestore(context, last) ?? false) {
       await account.restoreBackup();
+      ref.read(analyticsRepositoryProvider).googleConnected(restored: true);
       return true;
     }
     await account.signOut();
