@@ -9,6 +9,7 @@ import 'package:money_diary/shared/models/ledger_summary.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
+import 'package:money_diary/shared/widgets/app_swipe_delete.dart';
 import 'package:money_diary/shared/widgets/daily_net_text.dart';
 import 'package:money_diary/shared/widgets/ledger_entry_row.dart';
 
@@ -17,6 +18,7 @@ class DailyLedgerSection extends StatelessWidget {
   const DailyLedgerSection({
     required this.day,
     required this.book,
+    this.onEntrySwipe,
     required this.onEntryTap,
     required this.onEntryLongPress,
     this.showYear = false,
@@ -27,6 +29,9 @@ class DailyLedgerSection extends StatelessWidget {
 
   final LedgerBook book;
 
+  /// 거래 줄을 왼쪽으로 밀었을 때 지울지 묻고 지웁니다. 지웠으면 true. null이면 밀 수 없습니다.
+  final Future<bool> Function(LedgerEntry entry)? onEntrySwipe;
+
   /// 거래 줄을 눌렀을 때의 동작
   final ValueChanged<LedgerEntry> onEntryTap;
 
@@ -35,6 +40,15 @@ class DailyLedgerSection extends StatelessWidget {
 
   /// 날짜에 연도도 적을지. 여러 해의 거래가 섞이는 목록에서 켭니다.
   final bool showYear;
+
+  Widget _swipeable(LedgerEntry entry, Widget row) => switch (onEntrySwipe) {
+    final onSwipe? => AppSwipeDelete(
+      key: ValueKey(entry.id),
+      onDelete: () => onSwipe(entry),
+      child: row,
+    ),
+    null => row,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -104,16 +118,19 @@ class DailyLedgerSection extends StatelessWidget {
                     height: 1,
                     color: colors.divider.withValues(alpha: 0.3),
                   ),
-                // 이체는 지출로 읽히지 않게 줄 바탕을 달리합니다.
-                ColoredBox(
-                  color: entry.type == EntryType.transfer
-                      ? colors.surfaceLow
-                      : colors.surface,
-                  child: LedgerEntryRow(
-                    entry: entry,
-                    book: book,
-                    onTap: () => onEntryTap(entry),
-                    onLongPress: () => onEntryLongPress(entry),
+                _swipeable(
+                  entry,
+                  // 이체는 지출로 읽히지 않게 줄 바탕을 달리합니다.
+                  ColoredBox(
+                    color: entry.type == EntryType.transfer
+                        ? colors.surfaceLow
+                        : colors.surface,
+                    child: LedgerEntryRow(
+                      entry: entry,
+                      book: book,
+                      onTap: () => onEntryTap(entry),
+                      onLongPress: () => onEntryLongPress(entry),
+                    ),
                   ),
                 ),
               ],

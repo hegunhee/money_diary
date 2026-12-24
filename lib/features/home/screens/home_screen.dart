@@ -131,6 +131,8 @@ class HomeScreen extends ConsumerWidget {
                   onEntryTap: (entry) => Navigator.of(
                     context,
                   ).push(EntryScreen.route(entry: entry)),
+                  onEntrySwipe: (entry) =>
+                      confirmDeleteEntry(context, ref, entry),
                   onEntryLongPress: (entry) =>
                       confirmDeleteEntry(context, ref, entry),
                 ),

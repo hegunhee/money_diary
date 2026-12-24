@@ -37,6 +37,7 @@ class EntryScreen extends HookConsumerWidget {
     this.initialType = EntryType.expense,
     this.initialAssetId,
     this.entry,
+    this.copyFrom,
     super.key,
   });
 
@@ -49,34 +50,55 @@ class EntryScreen extends HookConsumerWidget {
   /// 고칠 거래. null이면 새 거래를 만듭니다.
   final LedgerEntry? entry;
 
+  /// 내용을 그대로 가져와 새로 적을 거래. 날짜는 오늘이고 반복은 걸지 않습니다.
+  final LedgerEntry? copyFrom;
+
   /// 아래에서 올라오는 전체 화면으로 여는 route
   static Route<void> route({
     EntryType type = EntryType.expense,
     String? assetId,
     LedgerEntry? entry,
+    LedgerEntry? copyFrom,
   }) => MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) =>
-        EntryScreen(initialType: type, initialAssetId: assetId, entry: entry),
+    builder: (_) => EntryScreen(
+      initialType: type,
+      initialAssetId: assetId,
+      entry: entry,
+      copyFrom: copyFrom,
+    ),
   );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final editing = entry;
-    final type = useState(editing?.type ?? initialType);
+    // 처음 채울 값. 고칠 때는 고칠 거래, 복제할 때는 복제할 거래에서 가져옵니다.
+    final source = editing ?? copyFrom;
+    final type = useState(source?.type ?? initialType);
     final amount = useTextEditingController(
-      text: editing == null ? null : formatWon(editing.amount),
+      text: source == null ? null : formatWon(source.amount),
     );
-    final title = useTextEditingController(text: editing?.title);
-    final memo = useTextEditingController(text: editing?.memo);
+    final title = useTextEditingController(text: source?.title);
+    final memo = useTextEditingController(text: source?.memo);
     final occurredAt = useState<DateTime>(
       editing?.occurredAt ?? ref.read(todayProvider),
     );
-    final assetId = useState(editing?.assetId ?? initialAssetId);
-    final toAssetId = useState(editing?.toAssetId);
-    final category = useState(editing?.category ?? LedgerCategory.food);
-    final projectId = useState(editing?.projectId);
+    // 복제할 때는 지운 자산과 보관한 프로젝트를 새 거래로 옮기지 않습니다.
+    final copiedBook = ref.read(ledgerProvider).value;
+    String? usableAssetId(String? id) =>
+        editing == null && (copiedBook?.assetById(id)?.isHidden ?? false)
+        ? null
+        : id;
+    final assetId = useState(usableAssetId(source?.assetId) ?? initialAssetId);
+    final toAssetId = useState(usableAssetId(source?.toAssetId));
+    final category = useState(source?.category ?? LedgerCategory.food);
+    final projectId = useState(
+      editing == null &&
+              (copiedBook?.projectById(source?.projectId)?.isArchived ?? false)
+          ? null
+          : source?.projectId,
+    );
     final interval = useState<RecurrenceInterval?>(
       editing != null && editing.isRecurring
           ? editing.recurrenceInterval
@@ -226,9 +248,8 @@ class EntryScreen extends HookConsumerWidget {
         toAssetId: isTransfer ? toAsset!.id : null,
         category: isTransfer ? null : selectedCategory,
         // 세부 분류는 이 화면에서 고치지 않으므로 카테고리가 그대로일 때만 남깁니다.
-        detail:
-            selectedCategory != null && selectedCategory == editing?.category
-            ? editing?.detail
+        detail: selectedCategory != null && selectedCategory == source?.category
+            ? source?.detail
             : null,
         projectId: isTransfer ? null : projectId.value,
         memo: memo.text.trim().isEmpty ? null : memo.text.trim(),
@@ -324,6 +345,18 @@ class EntryScreen extends HookConsumerWidget {
           editing == null ? 'entry.title'.tr() : 'entry.title_edit'.tr(),
           style: AppTypography.headlineSm.copyWith(color: colors.textPrimary),
         ),
+        actions: [
+          if (editing != null)
+            IconButton(
+              tooltip: 'entry.copy'.tr(),
+              onPressed: saving.value
+                  ? null
+                  : () => Navigator.of(
+                      context,
+                    ).pushReplacement(EntryScreen.route(copyFrom: editing)),
+              icon: Icon(Icons.copy_outlined, color: colors.textSecondary),
+            ),
+        ],
       ),
       body: AppContentWidth(
         child: ListView(

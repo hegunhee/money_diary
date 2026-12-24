@@ -173,4 +173,27 @@ void main() {
     expect(repository.saved.single.id, 'rent');
     expect(repository.saved.single.recurrenceHandled, isFalse);
   });
+
+  testWidgets('복제해서 저장하면 내용은 같고 오늘 날짜의 반복 없는 새 거래가 된다', (tester) async {
+    tester.view.physicalSize = const Size(430, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final netflix = buildSampleLedger(
+      designToday,
+    ).entries.firstWhere((entry) => entry.title == '넷플릭스');
+    final repository = await pumpApp(tester, EntryScreen(copyFrom: netflix));
+
+    await tester.tap(find.text('저장하기'));
+    await tester.pumpAndSettle();
+
+    final copy = repository.saved.single;
+    expect(copy.id, isNot(netflix.id));
+    expect(copy.title, '넷플릭스');
+    expect(copy.amount, 17000);
+    expect(copy.assetId, netflix.assetId);
+    expect(copy.category, netflix.category);
+    expect(copy.detail, 'OTT');
+    expect(copy.isRecurring, isFalse);
+    expect(DateUtils.isSameDay(copy.occurredAt, designToday), isTrue);
+  });
 }
