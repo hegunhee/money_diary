@@ -43,6 +43,9 @@ class BackupRepository {
         'meta': {'updatedAt': ServerValue.timestamp},
       });
 
+  /// 서버의 백업을 모두 지웁니다.
+  Future<void> deleteAll(String uid) => _user(uid).remove();
+
   /// 서버에 백업이 있으면 마지막으로 백업한 때를, 없으면 null 을 돌려줍니다.
   ///
   /// 새 폰에서 불러올지 물을 때 씁니다. 백업 전체를 받지 않으려고 요약 칸만 읽습니다.

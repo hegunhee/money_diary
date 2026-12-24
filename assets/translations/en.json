@@ -287,6 +287,9 @@
     "backup_failed": "Could not sync the backup. Check your connection and try again.",
     "restore_title": "Backup found",
     "restore_message": "There is a ledger backed up on {}.\n\nRestoring replaces the records on this phone with the backup. Cancel to stay a guest.",
-    "restore": "Restore backup"
+    "restore": "Restore backup",
+    "delete": "Delete account and backup",
+    "delete_confirm": "This deletes your backup on the server and your linked Google account, and you go back to guest mode. Records on this phone stay. A deleted backup cannot be recovered.",
+    "delete_failed": "Couldn't delete your account. Check your internet connection and try again."
   }
 }
