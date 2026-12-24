@@ -1,0 +1,67 @@
+# v1.2.3 태그를 푸시하면 AAB 를 빌드해 Play Console 내부 테스트 트랙에 올립니다.
+# 첫 업로드는 Play Console 에서 손으로 한 번 해야 합니다(API 는 처음 올리는 앱을 받지 않습니다).
+name: Play 배포
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Play 내부 테스트 트랙 업로드
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 설정
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Flutter 설정
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+
+      # 버전 이름은 pubspec.yaml 을 따르고, 빌드 번호만 실행 번호로 올립니다.
+      # 손으로 올린 첫 번째 빌드(1)와 겹치지 않게 1을 더합니다.
+      - name: 빌드 번호 결정
+        id: version
+        run: echo "build_number=$(( ${{ github.run_number }} + 1 ))" >> "$GITHUB_OUTPUT"
+
+      - name: 업로드 키 복원
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > android/key.properties << EOF
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=upload
+          keyPassword=$KEYSTORE_PASSWORD
+          EOF
+
+      - name: 의존성 설치
+        run: flutter pub get
+
+      - name: AAB 빌드
+        run: flutter build appbundle --release --build-number=${{ steps.version.outputs.build_number }}
+
+      - name: Play 업로드
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: gunhee.money.diary
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
