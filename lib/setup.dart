@@ -8,13 +8,14 @@ import 'package:money_diary/firebase_options.dart';
 /// Firebase·Crashlytics 등 앱에서 사용하는 외부 서비스를 초기화합니다.
 ///
 /// ## Firebase 설정
+/// Firebase 프로젝트는 `money-diary-8be01` 입니다. 설정 파일(`firebase_options.dart` ·
+/// `google-services.json` · `GoogleService-Info.plist`)은 `flutterfire configure` 로 만들고
+/// 커밋해 둡니다. 이 값들은 비밀이 아니라 프로젝트를 가리키는 식별자이고, 데이터는 보안
+/// 규칙이 지킵니다. Analytics 는 패키지를 넣는 것만으로 화면·세션을 모읍니다.
 /// [enableFirebase]가 false면 Firebase를 초기화하지 않습니다.
-/// `firebase_options.dart` 는 아직 자리표시자이므로, Firebase 프로젝트를 연결하려면:
-/// 1. `flutterfire configure` 명령어 실행
-/// 2. [enableFirebase] 상수를 true로 변경
 class AppSetup {
   /// Firebase 활성화 여부
-  static const enableFirebase = false;
+  static const enableFirebase = true;
 
   /// Firebase 초기화가 실제로 끝났는지 여부
   ///
@@ -50,6 +51,11 @@ class AppSetup {
         }
       }
       isFirebaseReady = true;
+
+      // 개발 중의 오류가 실제 사용자의 충돌 기록에 섞이지 않게 합니다.
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+        !kDebugMode,
+      );
 
       // Crashlytics 설정
       FlutterError.onError = (errorDetails) {

@@ -33,8 +33,8 @@ fvm flutter build apk               # Android 빌드
 - Flutter·FVM 설치: [docs/setup/FLUTTER_SETUP.md](docs/setup/FLUTTER_SETUP.md)
   ([Windows](docs/setup/FLUTTER_SETUP_WINDOWS.md) · [macOS](docs/setup/FLUTTER_SETUP_MACOS.md) ·
   [FVM](docs/setup/FLUTTER_SETUP_FVM.md) · [문제 해결](docs/setup/FLUTTER_TROUBLESHOOTING.md))
-- Firebase: 아직 연결하지 않았습니다(`lib/setup.dart` 의 `enableFirebase = false`).
-  연결 방법은 [docs/setup/FIREBASE_SETUP.md](docs/setup/FIREBASE_SETUP.md).
+- Firebase: 프로젝트 `money-diary-8be01` 에 연결돼 있습니다(Analytics · Crashlytics). 설정 파일은 커밋돼 있어 따로 받을 필요가 없습니다.
+  다른 프로젝트로 다시 연결하는 방법은 [docs/setup/FIREBASE_SETUP.md](docs/setup/FIREBASE_SETUP.md).
 - Claude Code MCP: [docs/setup/CLAUDE_CODE_MCP_SETUP.md](docs/setup/CLAUDE_CODE_MCP_SETUP.md)
 
 ## 라이선스

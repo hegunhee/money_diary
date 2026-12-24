@@ -65,22 +65,20 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'YOUR_ANDROID_API_KEY',
-    appId: 'YOUR_ANDROID_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyASC5thG1u62SBtvNDaHUDm01VcVgJ08GI',
+    appId: '1:523005782818:android:0dae4a3de2c6c54a3d537b',
+    messagingSenderId: '523005782818',
+    projectId: 'money-diary-8be01',
+    storageBucket: 'money-diary-8be01.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'YOUR_IOS_API_KEY',
-    appId: 'YOUR_IOS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
-    iosBundleId: 'YOUR_IOS_BUNDLE_ID',
+    apiKey: 'AIzaSyCWggZKmpFLb2ByOk-2_IFGJJF-i2WuJ08',
+    appId: '1:523005782818:ios:f427d0a15d2c5a9e3d537b',
+    messagingSenderId: '523005782818',
+    projectId: 'money-diary-8be01',
+    storageBucket: 'money-diary-8be01.firebasestorage.app',
+    iosBundleId: 'gunhee.money.diary',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'YOUR_MACOS_API_KEY',
     appId: 'YOUR_MACOS_APP_ID',
