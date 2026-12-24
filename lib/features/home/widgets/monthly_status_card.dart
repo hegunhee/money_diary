@@ -9,6 +9,7 @@ import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
+import 'package:money_diary/shared/widgets/app_count_up_text.dart';
 import 'package:money_diary/shared/widgets/app_press_scale.dart';
 
 /// 한 달의 수입·지출·모은 돈을 요약하는 카드
@@ -87,7 +88,8 @@ class MonthlyStatusCard extends StatelessWidget {
               Expanded(
                 child: _FlowTile(
                   label: 'home.total_income'.tr(),
-                  amount: '+ ${formatWon(totals.income)}',
+                  sign: '+',
+                  amount: totals.income,
                   caption: 'home.transfer_excluded'.tr(),
                   icon: Icons.arrow_downward,
                   color: colors.income,
@@ -99,7 +101,8 @@ class MonthlyStatusCard extends StatelessWidget {
               Expanded(
                 child: _FlowTile(
                   label: 'home.total_expense'.tr(),
-                  amount: '- ${formatWon(totals.expense)}',
+                  sign: '-',
+                  amount: totals.expense,
                   caption: monthlyBudget > 0
                       ? 'home.budget_usage'.tr(
                           args: [
@@ -141,10 +144,11 @@ class MonthlyStatusCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    totals.net < 0
-                        ? '- ${wonSymbolLabel(-totals.net)}'
-                        : wonSymbolLabel(totals.net),
+                  AppCountUpText(
+                    totals.net,
+                    format: (net) => net < 0
+                        ? '- ${wonSymbolLabel(-net)}'
+                        : wonSymbolLabel(net),
                     style: AppTypography.amountLg.copyWith(
                       color: totals.net < 0 ? colors.expense : colors.primary,
                       fontWeight: FontWeight.w700,
@@ -167,6 +171,7 @@ class MonthlyStatusCard extends StatelessWidget {
 class _FlowTile extends StatelessWidget {
   const _FlowTile({
     required this.label,
+    required this.sign,
     required this.amount,
     required this.caption,
     required this.icon,
@@ -176,7 +181,11 @@ class _FlowTile extends StatelessWidget {
   });
 
   final String label;
-  final String amount;
+
+  /// 금액 앞의 부호 (`+` · `-`)
+  final String sign;
+
+  final int amount;
   final String caption;
   final IconData icon;
   final Color color;
@@ -230,8 +239,10 @@ class _FlowTile extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    'common.won'.tr(args: [amount]),
+                  child: AppCountUpText(
+                    amount,
+                    format: (shown) =>
+                        'common.won'.tr(args: ['$sign ${formatWon(shown)}']),
                     style: AppTypography.amountLg.copyWith(
                       color: color,
                       fontWeight: FontWeight.w700,
