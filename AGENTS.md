@@ -20,7 +20,7 @@ AI 에이전트(Claude Code · Codex 등)가 이 저장소에서 일할 때 먼�
 - Flutter 단일 모듈, 패키지 이름 `money_diary`, 엔트리포인트 `lib/main.dart` 하나.
 - **서버 없음.** 모든 데이터는 기기의 로컬 DB(hive_ce)에 저장합니다.
 - 상태관리 Riverpod 3 + flutter_hooks(`HookConsumerWidget`), 다국어 easy_localization(`ko` 기본 · `en`).
-- Firebase 는 아직 연결하지 않았습니다(`lib/setup.dart` 의 `enableFirebase = false`).
+- Firebase 프로젝트 `money-diary-8be01` 에 연결돼 있습니다(Analytics · Crashlytics, `lib/setup.dart`).
 - 문서·주석은 모두 **한국어**로 씁니다.
 
 ## 명령 (FVM 사용)
