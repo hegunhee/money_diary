@@ -10,6 +10,7 @@ import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
+import 'package:money_diary/shared/widgets/app_count_up_text.dart';
 
 /// 총 순자산과 자산군별 합계를 보여 주는 카드
 class NetWorthCard extends HookWidget {
@@ -83,12 +84,21 @@ class NetWorthCard extends HookWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  hidden.value ? _hidden : formatWon(total),
-                  style: AppTypography.displayCurrencyMobile.copyWith(
-                    color: colors.textPrimary,
+                if (hidden.value)
+                  Text(
+                    _hidden,
+                    style: AppTypography.displayCurrencyMobile.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  )
+                else
+                  AppCountUpText(
+                    total,
+                    format: formatWon,
+                    style: AppTypography.displayCurrencyMobile.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
