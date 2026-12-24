@@ -37,7 +37,7 @@ class AmountInputCard extends StatelessWidget {
     if (amount > WonInputFormatter.maxAmount) {
       return;
     }
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     final text = amount <= 0 ? '' : formatWon(amount);
     controller.value = TextEditingValue(
       text: text,

@@ -96,7 +96,7 @@ class AppBottomNavigation extends ConsumerWidget {
                               child: InkResponse(
                                 onTap: () {
                                   if (tab != selected) {
-                                    HapticFeedback.selectionClick();
+                                    HapticFeedback.lightImpact();
                                   }
                                   ref
                                       .read(mainTabProvider.notifier)

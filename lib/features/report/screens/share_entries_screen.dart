@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
@@ -78,10 +79,17 @@ class ShareEntriesScreen extends HookConsumerWidget {
       return null;
     }, [selected.value]);
 
+    void select(int index) {
+      if (index != selected.value) {
+        HapticFeedback.lightImpact();
+        selected.value = index;
+      }
+    }
+
     void move(int step) {
       final next = selected.value + step;
       if (next >= 0 && next < titles.length) {
-        selected.value = next;
+        select(next);
       }
     }
 
@@ -113,7 +121,7 @@ class ShareEntriesScreen extends HookConsumerWidget {
                           key: chipKeys[index],
                           label: title,
                           selected: index == selected.value,
-                          onTap: () => selected.value = index,
+                          onTap: () => select(index),
                         ),
                       ],
                     ],
