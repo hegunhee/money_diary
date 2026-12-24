@@ -83,14 +83,15 @@ class MonthlyStatusCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
+          // 칸은 내용에 맞춘 높이라, 총 지출 칸에만 예산 줄이 붙으면 위를 맞춥니다.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _FlowTile(
                   label: 'home.total_income'.tr(),
                   sign: '+',
                   amount: totals.income,
-                  caption: 'home.transfer_excluded'.tr(),
                   icon: Icons.arrow_downward,
                   color: colors.income,
                   tint: colors.incomeTint,
@@ -111,7 +112,7 @@ class MonthlyStatusCard extends StatelessWidget {
                             ),
                           ],
                         )
-                      : 'home.transfer_excluded'.tr(),
+                      : null,
                   icon: Icons.arrow_upward,
                   color: colors.expense,
                   tint: colors.expenseTint,
@@ -173,7 +174,7 @@ class _FlowTile extends StatelessWidget {
     required this.label,
     required this.sign,
     required this.amount,
-    required this.caption,
+    this.caption,
     required this.icon,
     required this.color,
     required this.tint,
@@ -186,7 +187,9 @@ class _FlowTile extends StatelessWidget {
   final String sign;
 
   final int amount;
-  final String caption;
+
+  /// 금액 아래의 설명 (선택)
+  final String? caption;
   final IconData icon;
   final Color color;
   final Color tint;
@@ -249,15 +252,17 @@ class _FlowTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.labelSm.copyWith(
-                    color: colors.textSecondary,
+                if (caption case final caption?) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSm.copyWith(
+                      color: colors.textSecondary,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
