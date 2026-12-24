@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
@@ -93,9 +94,14 @@ class AppBottomNavigation extends ConsumerWidget {
                               button: true,
                               selected: tab == selected,
                               child: InkResponse(
-                                onTap: () => ref
-                                    .read(mainTabProvider.notifier)
-                                    .select(tab),
+                                onTap: () {
+                                  if (tab != selected) {
+                                    HapticFeedback.selectionClick();
+                                  }
+                                  ref
+                                      .read(mainTabProvider.notifier)
+                                      .select(tab);
+                                },
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
