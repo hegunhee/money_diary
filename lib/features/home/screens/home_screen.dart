@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
 import 'package:money_diary/features/home/widgets/month_entries_section.dart';
@@ -9,6 +10,7 @@ import 'package:money_diary/features/home/widgets/quick_action_row.dart';
 import 'package:money_diary/features/home/widgets/upcoming_recurring_tile.dart';
 import 'package:money_diary/features/projects/screens/projects_screen.dart';
 import 'package:money_diary/features/report/screens/share_entries_screen.dart';
+import 'package:money_diary/features/search/screens/search_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -25,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final ledger = ref.watch(ledgerProvider);
     final month = ref.watch(selectedMonthProvider);
     final today = ref.watch(todayProvider);
@@ -71,9 +74,17 @@ class HomeScreen extends ConsumerWidget {
                 AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: MonthSelector(),
+                Row(
+                  children: [
+                    const MonthSelector(),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'home.search'.tr(),
+                      onPressed: () =>
+                          Navigator.of(context).push(SearchScreen.route()),
+                      icon: Icon(Icons.search, color: colors.textSecondary),
+                    ),
+                  ],
                 ),
                 MonthlyStatusCard(
                   month: month,

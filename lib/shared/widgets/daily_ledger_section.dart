@@ -19,6 +19,7 @@ class DailyLedgerSection extends StatelessWidget {
     required this.book,
     required this.onEntryTap,
     required this.onEntryLongPress,
+    this.showYear = false,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class DailyLedgerSection extends StatelessWidget {
 
   /// 거래 줄을 꾹 눌렀을 때의 동작
   final ValueChanged<LedgerEntry> onEntryLongPress;
+
+  /// 날짜에 연도도 적을지. 여러 해의 거래가 섞이는 목록에서 켭니다.
+  final bool showYear;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +55,9 @@ class DailyLedgerSection extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    monthDayLabel(day.date),
+                    showYear
+                        ? yearMonthDayLabel(day.date)
+                        : monthDayLabel(day.date),
                     style: AppTypography.headlineSm.copyWith(
                       color: colors.textPrimary,
                     ),

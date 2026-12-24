@@ -32,6 +32,15 @@ String monthDayLabel(DateTime date) => 'common.month_day'.tr(
   namedArgs: {'month': '${date.month}', 'day': '${date.day}'},
 );
 
+/// 2025년 3월 18일
+String yearMonthDayLabel(DateTime date) => 'common.year_month_day'.tr(
+  namedArgs: {
+    'year': '${date.year}',
+    'month': '${date.month}',
+    'day': '${date.day}',
+  },
+);
+
 /// 요일 한 글자 (월 … 일)
 String weekdayShortLabel(DateTime date) =>
     'common.weekday_short.${date.weekday}'.tr();
