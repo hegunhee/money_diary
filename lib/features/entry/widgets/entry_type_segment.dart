@@ -54,7 +54,7 @@ class EntryTypeSegment extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       if (type != selected) {
-                        HapticFeedback.selectionClick();
+                        HapticFeedback.lightImpact();
                       }
                       onChanged(type);
                     },

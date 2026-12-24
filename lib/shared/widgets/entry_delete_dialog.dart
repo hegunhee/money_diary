@@ -39,7 +39,7 @@ Future<void> confirmDeleteEntry(
           entry,
           keepRecurring: choice == EntryDeleteChoice.skipOccurrence,
         );
-    unawaited(HapticFeedback.lightImpact());
+    unawaited(HapticFeedback.mediumImpact());
   } on Object {
     if (context.mounted) {
       await showNotice(

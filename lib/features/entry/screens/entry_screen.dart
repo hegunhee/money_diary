@@ -246,7 +246,7 @@ class EntryScreen extends HookConsumerWidget {
             ? controller.addEntry(draft)
             : controller.updateEntry(draft));
         // 저장이 끝났다는 것을 손끝으로도 알려, 화면이 바뀌지 않는 「계속 입력」에서도 저장된 것을 압니다.
-        unawaited(HapticFeedback.lightImpact());
+        unawaited(HapticFeedback.mediumImpact());
         if (!context.mounted) {
           return;
         }
@@ -287,7 +287,7 @@ class EntryScreen extends HookConsumerWidget {
               editing,
               keepRecurring: choice == EntryDeleteChoice.skipOccurrence,
             );
-        unawaited(HapticFeedback.lightImpact());
+        unawaited(HapticFeedback.mediumImpact());
         if (context.mounted) {
           Navigator.of(context).pop();
         }
