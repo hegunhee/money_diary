@@ -8,6 +8,7 @@ import 'package:money_diary/core/themes/app_typography.dart';
 import 'package:money_diary/features/account/widgets/google_connect.dart';
 import 'package:money_diary/shared/controllers/account_controller.dart';
 import 'package:money_diary/shared/models/account.dart';
+import 'package:money_diary/shared/repositories/analytics_repository.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
 import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_fill_button.dart';
@@ -65,7 +66,9 @@ class SettingsScreen extends HookConsumerWidget {
         return;
       }
       try {
-        await ref.read(accountProvider.notifier).deleteAccount();
+        if (await ref.read(accountProvider.notifier).deleteAccount()) {
+          ref.read(analyticsRepositoryProvider).accountDeleted();
+        }
       } on Object {
         if (context.mounted) {
           await showNotice(

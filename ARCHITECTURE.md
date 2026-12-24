@@ -31,7 +31,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 
 앱 시작. 바인딩·`Hive`·`EasyLocalization` 을 초기화하고 `ProviderScope` 로 `MyApp` 을 띄웁니다.
 외부 서비스(Firebase Analytics · Crashlytics · Auth · Realtime Database)는 `AppSetup` 에 있습니다. 프로젝트는
-`money-diary-8be01` 이고 설정 파일은 커밋돼 있습니다. 자세한 건 `lib/main.dart` 와 `lib/setup.dart` 의 dartdoc 참고.
+`money-diary-8be01` 이고 설정 파일은 커밋돼 있습니다. Analytics 는 기본 수집에 더해 `AnalyticsRepository` 의 이벤트 셋(거래 저장 · 구글 연결 · 계정 삭제)만 남기고, 가계부 내용은 보내지 않습니다. 자세한 건 `lib/main.dart` 와 `lib/setup.dart` 의 dartdoc 참고.
 
 ### `lib/core/themes/`
 
