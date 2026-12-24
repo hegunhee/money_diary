@@ -88,7 +88,8 @@
     "month_entries_title": "Records for month {month}",
     "empty_title": "No records yet",
     "empty_description": "Your spending will show up here once you add it.",
-    "search": "Search entries"
+    "search": "Search entries",
+    "settings": "Settings"
   },
   "entry": {
     "title": "Add record",
@@ -268,5 +269,24 @@
     "guide": "Type a name, memo, category, asset or amount.\nSeparate words with spaces to find entries that contain all of them.",
     "empty": "No matching entries.",
     "result_count": "{} entries found"
+  },
+  "account": {
+    "welcome_description": "A ledger for your income, expenses and transfers.\nHow would you like to start?",
+    "google_start": "Start with Google and back up",
+    "guest_start": "Start as a guest",
+    "guest_notice": "As a guest, everything stays on this phone. Deleting the app or changing phones can lose your records.\nYou can sign in with Google later in Settings to back up.",
+    "settings_title": "Settings",
+    "guest_title": "Using as a guest",
+    "guest_description": "Your records are saved only on this phone. Sign in with Google to back them up and keep using them on a new phone.",
+    "google_title": "Backing up automatically",
+    "google_description": "Backing up to {} every time you save.",
+    "google_connect": "Sign in with Google to back up",
+    "sign_out": "Sign out",
+    "sign_out_confirm": "Signing out stops backups. Records on this phone stay as they are.",
+    "sign_in_failed": "Could not sign in with Google. Check your connection and try again.",
+    "backup_failed": "Could not sync the backup. Check your connection and try again.",
+    "restore_title": "Backup found",
+    "restore_message": "There is a ledger backed up on {}.\n\nRestoring replaces the records on this phone with the backup. Cancel to stay a guest.",
+    "restore": "Restore backup"
   }
 }

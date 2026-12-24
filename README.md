@@ -1,7 +1,7 @@
 # 포켓가계부 (Pocket Ledger)
 
-수입·지출·이체를 기록하는 가계부 Flutter 앱(iOS · Android)입니다. 서버 없이 기기의 로컬
-DB에 저장합니다.
+수입·지출·이체를 기록하는 가계부 Flutter 앱(iOS · Android)입니다. 기기의 로컬
+DB에 저장하고, 구글로 로그인하면 Firebase Realtime Database 에 자동 백업합니다(게스트는 기기에만).
 
 - Flutter 3.41.9 — 로컬은 FVM(`.fvmrc`), CI는 워크플로의 `flutter-version`
 - 상태관리 Riverpod 3 + flutter_hooks (`HookConsumerWidget`)
@@ -33,7 +33,7 @@ fvm flutter build apk               # Android 빌드
 - Flutter·FVM 설치: [docs/setup/FLUTTER_SETUP.md](docs/setup/FLUTTER_SETUP.md)
   ([Windows](docs/setup/FLUTTER_SETUP_WINDOWS.md) · [macOS](docs/setup/FLUTTER_SETUP_MACOS.md) ·
   [FVM](docs/setup/FLUTTER_SETUP_FVM.md) · [문제 해결](docs/setup/FLUTTER_TROUBLESHOOTING.md))
-- Firebase: 프로젝트 `money-diary-8be01` 에 연결돼 있습니다(Analytics · Crashlytics). 설정 파일은 커밋돼 있어 따로 받을 필요가 없습니다.
+- Firebase: 프로젝트 `money-diary-8be01` 에 연결돼 있습니다(Analytics · Crashlytics · Auth · Realtime Database). 설정 파일은 커밋돼 있어 따로 받을 필요가 없습니다.
   다른 프로젝트로 다시 연결하는 방법은 [docs/setup/FIREBASE_SETUP.md](docs/setup/FIREBASE_SETUP.md).
 - Claude Code MCP: [docs/setup/CLAUDE_CODE_MCP_SETUP.md](docs/setup/CLAUDE_CODE_MCP_SETUP.md)
 

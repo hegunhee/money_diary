@@ -8,6 +8,7 @@ import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
+import 'package:money_diary/shared/models/ledger_write.dart';
 import 'package:money_diary/shared/models/project.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
 
@@ -97,6 +98,15 @@ class FakeLedgerRepository implements LedgerRepository {
     int monthlyBudget,
     List<AssetAccount> assets,
   ) async {}
+
+  @override
+  void Function(LedgerWrite write)? get onWrite => null;
+
+  @override
+  Future<Map<String, Map<String, Object?>>> snapshot() async => const {};
+
+  @override
+  Future<void> replaceAll(Map<String, Map<String, Object?>> boxes) async {}
 }
 
 /// 시안의 예시 가계부와 날짜로 [home]을 띄웁니다.

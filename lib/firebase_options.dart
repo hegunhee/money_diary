@@ -69,6 +69,8 @@ class DefaultFirebaseOptions {
     appId: '1:523005782818:android:0dae4a3de2c6c54a3d537b',
     messagingSenderId: '523005782818',
     projectId: 'money-diary-8be01',
+    databaseURL:
+        'https://money-diary-8be01-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'money-diary-8be01.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
@@ -76,7 +78,13 @@ class DefaultFirebaseOptions {
     appId: '1:523005782818:ios:f427d0a15d2c5a9e3d537b',
     messagingSenderId: '523005782818',
     projectId: 'money-diary-8be01',
+    databaseURL:
+        'https://money-diary-8be01-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'money-diary-8be01.firebasestorage.app',
+    androidClientId:
+        '523005782818-sc40b7aimbou8nq8afrqomcga3fanscn.apps.googleusercontent.com',
+    iosClientId:
+        '523005782818-jmeutk0b1k4ss8eb3lja9j3u26860tao.apps.googleusercontent.com',
     iosBundleId: 'gunhee.money.diary',
   );
   static const FirebaseOptions macos = FirebaseOptions(

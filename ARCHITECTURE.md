@@ -11,7 +11,7 @@
 ## 한눈에
 
 사용자가 적은 거래(수입·지출·이체)를 기기에 저장하고, 그 거래로 자산 잔액·한 달 현황·분석을
-보여 주는 Flutter 앱입니다. **서버가 없습니다.** 저장된 가계부 하나(`LedgerBook`)가 앱의 유일한
+보여 주는 Flutter 앱입니다. **원본은 기기의 Hive 입니다.** 저장된 가계부 하나(`LedgerBook`)가 앱의 유일한
 원본 상태이고, 화면에 보이는 합계·비율·묶음은 모두 그 가계부에서 그때그때 계산합니다.
 
 ```
@@ -20,12 +20,17 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
    └── 계산은 shared/util 의 순수 함수(totalsOf · applyEntry …)
 ```
 
+구글로 로그인한 사용자는 저장할 때마다 바뀐 칸만 Realtime DB `users/{uid}/data/{상자}/{키}` 로
+따라 올립니다(`LedgerRepository.onWrite` → `backupOnWrite` → `BackupRepository.mirror`). 게스트는
+기기에만 저장합니다. 읽기는 언제나 Hive 에서 하고, 백업을 내려받는 것은 로그인할 때 사용자가
+「백업 불러오기」를 고른 경우뿐입니다(`AccountController.restoreBackup`).
+
 ## 코드 지도
 
 ### `lib/main.dart` · `lib/setup.dart`
 
 앱 시작. 바인딩·`Hive`·`EasyLocalization` 을 초기화하고 `ProviderScope` 로 `MyApp` 을 띄웁니다.
-외부 서비스(Firebase Analytics · Crashlytics)는 `AppSetup` 에 있습니다. 프로젝트는
+외부 서비스(Firebase Analytics · Crashlytics · Auth · Realtime Database)는 `AppSetup` 에 있습니다. 프로젝트는
 `money-diary-8be01` 이고 설정 파일은 커밋돼 있습니다. 자세한 건 `lib/main.dart` 와 `lib/setup.dart` 의 dartdoc 참고.
 
 ### `lib/core/themes/`
@@ -63,6 +68,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 | `report` | 월간 분석(카테고리 · 자산 · 프로젝트별 몫)과 몫별 거래 | `report_screen.dart` · `share_entries_screen.dart` |
 | `assets` | 한 달 예산과 자산 목록 관리 | `assets_screen.dart` |
 | `projects` | 프로젝트 더하기·고치기·보관 | `projects_screen.dart` |
+| `account` | 첫 실행의 시작 화면(구글 · 게스트), 설정의 계정 카드, 구글 연결과 백업 복원 | `account_gate.dart` · `settings_screen.dart` |
 | `search` | 모든 달의 거래를 이름·메모·카테고리·자산·금액으로 찾기 (홈의 검색 버튼) | `search_screen.dart` |
 
 ### `test/`
@@ -86,7 +92,9 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 - **이체는 수입·지출이 아닙니다.** 잔액만 옮기고, 합계·통계·분석에는 넣지 않습니다.
 - **감싸는 상태 클래스가 없습니다.** 컨트롤러 상태는 모델 그대로이고, 화면에서만 쓰는 값은 훅에
   둡니다. 예외는 `state_allowlist.txt` 에만 있습니다.
-- **서버·로그인·동기화가 없습니다.** 네트워크 계층(`dio` 등)이 없는 것은 빠뜨린 게 아니라 의도입니다.
+- **서버는 백업용 Realtime DB 하나입니다.** 화면은 언제나 Hive 를 읽고, 네트워크가 없어도 그대로 씁니다.
+  올리지 못한 백업은 Firebase 가 기기에 모아 뒀다가 연결되면 올립니다. 보안 규칙은 `database.rules.json`
+  (본인 `uid` 경로만) — 바꾸면 `firebase deploy --only database` 로 올립니다. 네트워크 계층(`dio` 등)은 없습니다.
 - **라우터 패키지가 없습니다.** 탭 전환은 `mainTabProvider` 값을 바꾸는 것이고, 위에 쌓는 화면은
   `Navigator` 와 각 화면의 `static route(...)` 로 엽니다.
 - **지난 기록은 지워지지 않게 합니다.** 거래에는 카테고리 이름을 함께 저장하고, 거래에 쓰인 자산은
