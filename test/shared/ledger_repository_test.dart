@@ -7,6 +7,8 @@ import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
+import 'package:money_diary/shared/models/ledger_write.dart';
+import 'package:money_diary/shared/models/project.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 
@@ -221,5 +223,51 @@ void main() {
       book.assetById('cash')!.balance,
       sample.assetById('cash')!.balance - 9000,
     );
+  });
+
+  test('쓰기를 마치면 바뀐 칸만 알리고, 복원으로 통째로 바꿀 때는 알리지 않는다', () async {
+    final writes = <LedgerWrite>[];
+    final repository = LedgerRepository(onWrite: writes.add);
+    final sample = buildSampleLedger(DateTime(2026, 3, 18));
+    await repository.seed(sample);
+    writes.clear();
+
+    final entry = sample.entries.first;
+    await repository.deleteEntry(entry.id, const []);
+    expect(writes.single.delete, {
+      'ledger_entries': [entry.id],
+    });
+
+    writes.clear();
+    await repository.replaceAll(await repository.snapshot());
+    expect(writes, isEmpty);
+  });
+
+  test('백업한 상자를 빈 폰에 통째로 옮기면 같은 가계부가 읽히고 원래 있던 것은 사라진다', () async {
+    final source = LedgerRepository();
+    await source.seed(buildSampleLedger(DateTime(2026, 3, 18)));
+    final backup = await source.snapshot();
+    final original = await source.load();
+
+    await source.saveProject(
+      Project(
+        id: 'only-here',
+        name: '이 폰에만',
+        startDate: DateTime(2026, 3),
+        endDate: DateTime(2026, 4),
+        budget: 0,
+      ),
+    );
+    await source.replaceAll(backup);
+    final restored = await source.load();
+
+    expect(restored.entries.length, original.entries.length);
+    expect(netWorth(restored.assets), netWorth(original.assets));
+    expect(
+      restored.projects.map((project) => project.id),
+      isNot(contains('only-here')),
+    );
+    expect(restored.monthlyBudget, original.monthlyBudget);
+    expect(await source.isInitialized(), isTrue);
   });
 }

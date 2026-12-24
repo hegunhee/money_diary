@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "523005782818",
+    "firebase_url": "https://money-diary-8be01-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "money-diary-8be01",
     "storage_bucket": "money-diary-8be01.firebasestorage.app"
   },
@@ -12,7 +13,20 @@
           "package_name": "gunhee.money.diary"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "523005782818-sc40b7aimbou8nq8afrqomcga3fanscn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "gunhee.money.diary",
+            "certificate_hash": "34721fc2797ca167d0cb605e4ac43548dce51a09"
+          }
+        },
+        {
+          "client_id": "523005782818-2s8c02d8elnqc54m6pn6qjtvorifb0cs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyASC5thG1u62SBtvNDaHUDm01VcVgJ08GI"
@@ -20,7 +34,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "523005782818-2s8c02d8elnqc54m6pn6qjtvorifb0cs.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "523005782818-jmeutk0b1k4ss8eb3lja9j3u26860tao.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "gunhee.money.diary"
+              }
+            }
+          ]
         }
       }
     }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
+import 'package:money_diary/features/account/screens/settings_screen.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
 import 'package:money_diary/features/home/widgets/month_entries_section.dart';
 import 'package:money_diary/features/home/widgets/monthly_status_card.dart';
@@ -83,6 +84,15 @@ class HomeScreen extends ConsumerWidget {
                       onPressed: () =>
                           Navigator.of(context).push(SearchScreen.route()),
                       icon: Icon(Icons.search, color: colors.textSecondary),
+                    ),
+                    IconButton(
+                      tooltip: 'home.settings'.tr(),
+                      onPressed: () =>
+                          Navigator.of(context).push(SettingsScreen.route()),
+                      icon: Icon(
+                        Icons.settings_outlined,
+                        color: colors.textSecondary,
+                      ),
                     ),
                   ],
                 ),

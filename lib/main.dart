@@ -7,8 +7,10 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:money_diary/core/themes/app_theme.dart';
-import 'package:money_diary/features/main/screens/main_screen.dart';
+import 'package:money_diary/features/account/screens/account_gate.dart';
 import 'package:money_diary/setup.dart';
+import 'package:money_diary/shared/controllers/account_controller.dart';
+import 'package:money_diary/shared/repositories/ledger_repository.dart';
 
 /// 테스트 실행 여부 (flutter test 환경에서 true)
 const _isFlutterTest = bool.fromEnvironment('FLUTTER_TEST');
@@ -35,7 +37,13 @@ void main() {
           supportedLocales: const [Locale('ko'), Locale('en')],
           path: 'assets/translations',
           fallbackLocale: const Locale('ko'),
-          child: const ProviderScope(child: MyApp()),
+          child: ProviderScope(
+            overrides: [
+              // 구글로 로그인해 있으면 가계부에 쓴 내용을 서버 백업에도 옮깁니다.
+              ledgerWriteListenerProvider.overrideWith(backupOnWrite),
+            ],
+            child: const MyApp(),
+          ),
         ),
       );
     },
@@ -71,7 +79,7 @@ class MyApp extends StatelessWidget {
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
       builder: AppTheme.withSystemOverlay,
-      home: const MainScreen(),
+      home: const AccountGate(),
     );
   }
 }

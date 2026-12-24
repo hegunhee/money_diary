@@ -6,11 +6,19 @@ import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
+import 'package:money_diary/shared/models/ledger_write.dart';
 import 'package:money_diary/shared/models/project.dart';
 
-/// 가계부 저장소 Provider
+/// 가계부 저장소 Provider. 쓰기는 [ledgerWriteListenerProvider] 로도 알립니다.
 final ledgerRepositoryProvider = Provider<LedgerRepository>(
-  (ref) => LedgerRepository(),
+  (ref) => LedgerRepository(
+    onWrite: (write) => ref.read(ledgerWriteListenerProvider)?.call(write),
+  ),
+);
+
+/// 가계부에 쓴 내용을 받아 갈 곳. 구글로 로그인하면 백업이 이 자리를 채웁니다.
+final ledgerWriteListenerProvider = Provider<void Function(LedgerWrite)?>(
+  (ref) => null,
 );
 
 /// 가계부를 기기의 로컬 DB(Hive)에 읽고 씁니다.
@@ -18,6 +26,21 @@ final ledgerRepositoryProvider = Provider<LedgerRepository>(
 /// 거래·자산·프로젝트를 상자 하나씩에 id를 키로 저장합니다. 여러 상자에 걸친 쓰기는
 /// [_commit]으로 기록을 먼저 남겨, 도중에 앱이 죽어도 상자끼리 어긋나지 않게 합니다.
 class LedgerRepository {
+  LedgerRepository({this.onWrite});
+
+  /// 쓰기를 마친 뒤 쓴 내용을 받습니다. 백업이 바뀐 칸만 서버로 옮길 때 씁니다.
+  final void Function(LedgerWrite write)? onWrite;
+
+  /// 백업·복원으로 옮기는 상자들
+  static const List<String> backedUpBoxes = [
+    _entries,
+    _assets,
+    _projects,
+    _categories,
+    _assetCategories,
+    _settings,
+  ];
+
   static const _entries = 'ledger_entries';
   static const _assets = 'ledger_assets';
   static const _projects = 'ledger_projects';
@@ -161,24 +184,32 @@ class LedgerRepository {
   );
 
   /// 자산 하나를 더하거나 고쳐 저장합니다.
-  Future<void> saveAsset(AssetAccount asset) async {
-    await (await _box(_assets)).put(asset.id, asset.toJson());
-  }
+  Future<void> saveAsset(AssetAccount asset) => _commit(
+    put: {
+      _assets: {asset.id: asset.toJson()},
+    },
+  );
 
   /// 자산을 보여 주는 순서를 자산 id 목록으로 저장합니다.
-  Future<void> saveAssetOrder(List<String> ids) async {
-    await (await Hive.openBox<Object>(_settings)).put(_assetOrder, ids);
-  }
+  Future<void> saveAssetOrder(List<String> ids) => _commit(
+    put: {
+      _settings: {_assetOrder: ids},
+    },
+  );
 
   /// 자산 하나를 지웁니다.
-  Future<void> deleteAsset(String id) async {
-    await (await _box(_assets)).delete(id);
-  }
+  Future<void> deleteAsset(String id) => _commit(
+    delete: {
+      _assets: [id],
+    },
+  );
 
   /// 프로젝트 하나를 더하거나 고쳐 저장합니다.
-  Future<void> saveProject(Project project) async {
-    await (await _box(_projects)).put(project.id, project.toJson());
-  }
+  Future<void> saveProject(Project project) => _commit(
+    put: {
+      _projects: {project.id: project.toJson()},
+    },
+  );
 
   /// 프로젝트 하나를 지우고, 태그를 뗀 거래들을 함께 저장합니다.
   Future<void> deleteProject(String id, List<LedgerEntry> untagged) => _commit(
@@ -191,24 +222,32 @@ class LedgerRepository {
   );
 
   /// 사용자가 더한 카테고리 하나를 저장합니다.
-  Future<void> saveCategory(LedgerCategory category) async {
-    await (await _box(_categories)).put(category.id, category.toJson());
-  }
+  Future<void> saveCategory(LedgerCategory category) => _commit(
+    put: {
+      _categories: {category.id: category.toJson()},
+    },
+  );
 
   /// 사용자가 더한 카테고리 하나를 지웁니다.
-  Future<void> deleteCategory(String id) async {
-    await (await _box(_categories)).delete(id);
-  }
+  Future<void> deleteCategory(String id) => _commit(
+    delete: {
+      _categories: [id],
+    },
+  );
 
   /// 사용자가 더한 자산 카테고리 하나를 저장합니다.
-  Future<void> saveAssetCategory(AssetCategory category) async {
-    await (await _box(_assetCategories)).put(category.id, category.toJson());
-  }
+  Future<void> saveAssetCategory(AssetCategory category) => _commit(
+    put: {
+      _assetCategories: {category.id: category.toJson()},
+    },
+  );
 
   /// 사용자가 더한 자산 카테고리 하나를 지웁니다.
-  Future<void> deleteAssetCategory(String id) async {
-    await (await _box(_assetCategories)).delete(id);
-  }
+  Future<void> deleteAssetCategory(String id) => _commit(
+    delete: {
+      _assetCategories: [id],
+    },
+  );
 
   /// 한 달 지출 예산과, 자산별 예산이 바뀐 자산을 함께 저장합니다.
   Future<void> saveBudgets(int monthlyBudget, List<AssetAccount> assets) =>
@@ -225,9 +264,13 @@ class LedgerRepository {
   /// 상자의 키 하나에 남기고(키 하나는 다 써지거나 아예 안 써집니다) 각 상자에 반영한 뒤
   /// 기록을 지웁니다. 반영 도중 앱이 죽으면 다음에 읽을 때 남은 기록을 처음부터 다시
   /// 반영합니다. 같은 값을 다시 쓰는 것이라 몇 번 반영해도 결과가 같습니다.
+  ///
+  /// 반영을 마치면 [onWrite] 로 쓴 내용을 알립니다. 복원처럼 서버에서 받은 것을 쓸 때는
+  /// [notify] 를 꺼 같은 내용을 다시 올리지 않습니다.
   Future<void> _commit({
     Map<String, Map<String, Object?>> put = const {},
     Map<String, List<String>> delete = const {},
+    bool notify = true,
   }) async {
     await _recover();
     final journal = await Hive.openBox<Object>(_journal);
@@ -235,7 +278,57 @@ class LedgerRepository {
     await journal.put(_pending, write);
     await applyWrite(write);
     await journal.delete(_pending);
+    if (notify) {
+      onWrite?.call(LedgerWrite(put: put, delete: delete));
+    }
   }
+
+  /// 백업할 상자 전체를 상자 이름 → (키 → 값) 으로 읽습니다. 처음 백업할 때 씁니다.
+  Future<Map<String, Map<String, Object?>>> snapshot() async {
+    await _recover();
+    return {
+      for (final name in backedUpBoxes)
+        name: {
+          for (final MapEntry(:key, :value)
+              in (name == _settings
+                      ? (await Hive.openBox<Object>(_settings)).toMap()
+                      : (await _box(name)).toMap())
+                  .entries)
+            '$key': _plain(value),
+        },
+    };
+  }
+
+  /// 백업에서 받은 상자들로 이 폰의 가계부를 통째로 바꿉니다. 바꾼 내용은 알리지 않습니다.
+  Future<void> replaceAll(Map<String, Map<String, Object?>> boxes) async {
+    await _recover();
+    await _commit(
+      delete: {
+        for (final name in backedUpBoxes)
+          name: [
+            for (final key
+                in name == _settings
+                    ? (await Hive.openBox<Object>(_settings)).keys
+                    : (await _box(name)).keys)
+              '$key',
+          ],
+      },
+      put: {
+        for (final name in backedUpBoxes) name: {...?boxes[name]},
+        _settings: {...?boxes[_settings], _initialized: true},
+      },
+      notify: false,
+    );
+  }
+
+  /// Hive 가 돌려준 값을 서버에 올릴 수 있는 문자열 키의 맵·목록으로 바꿉니다.
+  static Object? _plain(Object? value) => switch (value) {
+    final Map<dynamic, dynamic> map => {
+      for (final MapEntry(:key, :value) in map.entries) '$key': _plain(value),
+    },
+    final List<dynamic> list => [for (final item in list) _plain(item)],
+    _ => value,
+  };
 
   /// 반영하다 멈춘 기록이 남아 있으면 마저 반영합니다.
   Future<void> _recover() async {

@@ -18,9 +18,9 @@ AI 에이전트(Claude Code · Codex 등)가 이 저장소에서 일할 때 먼�
 **포켓가계부(Pocket Ledger)** — 수입·지출·이체를 기록하는 가계부 앱(iOS · Android).
 
 - Flutter 단일 모듈, 패키지 이름 `money_diary`, 엔트리포인트 `lib/main.dart` 하나.
-- **서버 없음.** 모든 데이터는 기기의 로컬 DB(hive_ce)에 저장합니다.
+- **원본은 기기의 로컬 DB(hive_ce)입니다.** 구글 로그인 사용자만 Realtime DB 로 백업합니다(`users/{uid}`, 규칙 `database.rules.json`).
 - 상태관리 Riverpod 3 + flutter_hooks(`HookConsumerWidget`), 다국어 easy_localization(`ko` 기본 · `en`).
-- Firebase 프로젝트 `money-diary-8be01` 에 연결돼 있습니다(Analytics · Crashlytics, `lib/setup.dart`).
+- Firebase 프로젝트 `money-diary-8be01` 에 연결돼 있습니다(Analytics · Crashlytics · Auth · Realtime Database, `lib/setup.dart`).
 - 문서·주석은 모두 **한국어**로 씁니다.
 
 ## 명령 (FVM 사용)

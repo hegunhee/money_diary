@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:money_diary/firebase_options.dart';
 
@@ -51,6 +52,9 @@ class AppSetup {
         }
       }
       isFirebaseReady = true;
+
+      // 인터넷이 없을 때의 백업 쓰기를 기기에 모아 두었다가, 앱을 다시 켜도 이어서 올립니다.
+      FirebaseDatabase.instance.setPersistenceEnabled(true);
 
       // 개발 중의 오류가 실제 사용자의 충돌 기록에 섞이지 않게 합니다.
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
