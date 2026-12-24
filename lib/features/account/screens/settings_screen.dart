@@ -54,6 +54,29 @@ class SettingsScreen extends HookConsumerWidget {
       }
     }
 
+    Future<void> deleteAccount() async {
+      final confirmed = await confirmDelete(
+        context,
+        message: 'account.delete_confirm'.tr(),
+        confirmLabel: 'account.delete'.tr(),
+        cancelLabel: 'common.cancel'.tr(),
+      );
+      if (!confirmed) {
+        return;
+      }
+      try {
+        await ref.read(accountProvider.notifier).deleteAccount();
+      } on Object {
+        if (context.mounted) {
+          await showNotice(
+            context,
+            message: 'account.delete_failed'.tr(),
+            closeLabel: 'common.close'.tr(),
+          );
+        }
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -103,13 +126,23 @@ class SettingsScreen extends HookConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  if (isGoogle)
+                  if (isGoogle) ...[
                     AppFillButton(
                       label: 'account.sign_out'.tr(),
                       variant: AppFillVariant.tonal,
                       onPressed: busy.value ? null : () => run(signOut),
-                    )
-                  else
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton(
+                      onPressed: busy.value ? null : () => run(deleteAccount),
+                      child: Text(
+                        'account.delete'.tr(),
+                        style: AppTypography.labelMd.copyWith(
+                          color: colors.error,
+                        ),
+                      ),
+                    ),
+                  ] else
                     AppFillButton(
                       label: 'account.google_connect'.tr(),
                       icon: Icons.cloud_upload_outlined,

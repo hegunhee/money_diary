@@ -28,6 +28,12 @@ class _FakeAccountRepository implements AccountRepository {
   Future<Account?> signInWithGoogle() async => null;
 
   @override
+  Future<bool> deleteAccount() async {
+    await signOut();
+    return true;
+  }
+
+  @override
   Future<Account> signOut() => continueAsGuest();
 }
 

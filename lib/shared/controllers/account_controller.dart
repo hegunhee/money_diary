@@ -79,6 +79,22 @@ class AccountController extends AsyncNotifier<Account> {
     ref.invalidate(ledgerProvider);
   }
 
+  /// 서버 백업과 구글 연결 계정을 지우고 게스트로 돌아갑니다. 이 폰의 가계부는 그대로입니다.
+  /// 사용자가 다시 로그인하기를 그만두면 false 입니다.
+  ///
+  /// 백업을 먼저 지웁니다. 계정을 먼저 지우면 보안 규칙 때문에 그 백업에 다시 닿을 수 없습니다.
+  Future<bool> deleteAccount() async {
+    final uid = (await future).uid;
+    if (uid != null) {
+      await _backups.deleteAll(uid);
+    }
+    if (!await _accounts.deleteAccount()) {
+      return false;
+    }
+    state = AsyncData(await _accounts.current());
+    return true;
+  }
+
   /// 구글에서 로그아웃하고 게스트로 돌아갑니다. 이 폰의 가계부는 그대로입니다.
   Future<void> signOut() async {
     state = AsyncData(await _accounts.signOut());
