@@ -197,6 +197,8 @@ class SearchScreen extends HookConsumerWidget {
                         day: day,
                         book: book,
                         showYear: day.date.year != today.year,
+                        onEntrySwipe: (entry) =>
+                            confirmDeleteEntry(context, ref, entry),
                         onEntryTap: (entry) => Navigator.of(
                           context,
                         ).push(EntryScreen.route(entry: entry)),

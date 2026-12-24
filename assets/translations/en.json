@@ -165,7 +165,8 @@
     "category_delete_confirm": "Delete '{}'? Records in this category stay as they are.",
     "transfer_need_asset": "A transfer needs a second account to receive the money. Add an account or card first.",
     "recurring_next": "Next on {} · added automatically",
-    "recurring_handled": "The next record has already been added"
+    "recurring_handled": "The next record has already been added",
+    "copy": "Duplicate as new entry"
   },
   "report": {
     "net_saving": "Net savings this month",

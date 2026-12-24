@@ -9,6 +9,7 @@ import 'package:money_diary/shared/models/ledger_summary.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
+import 'package:money_diary/shared/widgets/app_swipe_delete.dart';
 import 'package:money_diary/shared/widgets/daily_net_text.dart';
 import 'package:money_diary/shared/widgets/ledger_entry_row.dart';
 
@@ -19,6 +20,7 @@ class MonthEntriesSection extends StatelessWidget {
     required this.days,
     required this.book,
     required this.today,
+    required this.onEntrySwipe,
     required this.onEntryTap,
     required this.onEntryLongPress,
     super.key,
@@ -33,6 +35,9 @@ class MonthEntriesSection extends StatelessWidget {
   final LedgerBook book;
 
   final DateTime today;
+
+  /// 거래 줄을 왼쪽으로 밀었을 때 지울지 묻고 지웁니다. 지웠으면 true
+  final Future<bool> Function(LedgerEntry entry) onEntrySwipe;
 
   /// 거래 줄을 눌렀을 때의 동작
   final ValueChanged<LedgerEntry> onEntryTap;
@@ -159,11 +164,18 @@ class MonthEntriesSection extends StatelessWidget {
                       endIndent: AppSpacing.lg,
                       color: colors.divider.withValues(alpha: 0.3),
                     ),
-                  LedgerEntryRow(
-                    entry: entry,
-                    book: book,
-                    onTap: () => onEntryTap(entry),
-                    onLongPress: () => onEntryLongPress(entry),
+                  AppSwipeDelete(
+                    key: ValueKey(entry.id),
+                    onDelete: () => onEntrySwipe(entry),
+                    child: ColoredBox(
+                      color: colors.surface,
+                      child: LedgerEntryRow(
+                        entry: entry,
+                        book: book,
+                        onTap: () => onEntryTap(entry),
+                        onLongPress: () => onEntryLongPress(entry),
+                      ),
+                    ),
                   ),
                 ],
               ],

@@ -165,7 +165,8 @@
     "category_delete_confirm": "'{}' 카테고리를 지울까요? 이 카테고리로 적은 내역은 그대로 남습니다.",
     "transfer_need_asset": "이체하려면 받는 자산이 하나 더 필요해요. 통장이나 카드를 먼저 더해 주세요.",
     "recurring_next": "다음 등록일 {} · 자동으로 등록돼요",
-    "recurring_handled": "다음 내역이 이미 등록됐어요"
+    "recurring_handled": "다음 내역이 이미 등록됐어요",
+    "copy": "복제해서 새로 입력"
   },
   "report": {
     "net_saving": "이번 달 순 저축액",
