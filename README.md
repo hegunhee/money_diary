@@ -37,6 +37,15 @@ fvm flutter build apk               # Android 빌드
   다른 프로젝트로 다시 연결하는 방법은 [docs/setup/FIREBASE_SETUP.md](docs/setup/FIREBASE_SETUP.md).
 - Claude Code MCP: [docs/setup/CLAUDE_CODE_MCP_SETUP.md](docs/setup/CLAUDE_CODE_MCP_SETUP.md)
 
+## 안드로이드 배포
+
+- 버전 이름은 `pubspec.yaml` 의 `version` 입니다. 올린 뒤 `git tag v1.0.0 && git push origin v1.0.0` 하면
+  `.github/workflows/play-release.yml` 이 AAB 를 빌드해 Play Console **내부 테스트** 트랙에 올립니다. 빌드 번호는 워크플로가 정합니다.
+- 서명은 업로드 키로 합니다. 로컬은 `android/key.properties`(커밋하지 않음)가 있으면 그 키를, 없으면 debug 키를 씁니다.
+  CI 는 저장소 시크릿 `ANDROID_KEYSTORE_BASE64` · `ANDROID_KEYSTORE_PASSWORD` · `PLAY_SERVICE_ACCOUNT_JSON` 을 씁니다.
+- 구글 로그인은 서명 지문이 Firebase 에 등록돼 있어야 됩니다. 업로드 키와 Play 앱 서명 키의 SHA-1·SHA-256 을
+  `firebase apps:android:sha:create` 로 등록합니다.
+
 ## 라이선스
 
 - 코드: MIT ([LICENSE.txt](LICENSE.txt))
