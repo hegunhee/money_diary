@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
@@ -36,6 +39,7 @@ Future<void> confirmDeleteEntry(
           entry,
           keepRecurring: choice == EntryDeleteChoice.skipOccurrence,
         );
+    unawaited(HapticFeedback.lightImpact());
   } on Object {
     if (context.mounted) {
       await showNotice(

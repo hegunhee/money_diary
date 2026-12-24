@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
@@ -36,6 +37,7 @@ class AmountInputCard extends StatelessWidget {
     if (amount > WonInputFormatter.maxAmount) {
       return;
     }
+    HapticFeedback.selectionClick();
     final text = amount <= 0 ? '' : formatWon(amount);
     controller.value = TextEditingValue(
       text: text,

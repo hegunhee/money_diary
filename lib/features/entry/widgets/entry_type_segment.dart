@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_layout.dart';
 import 'package:money_diary/core/themes/app_palette.dart';
@@ -51,7 +52,12 @@ class EntryTypeSegment extends StatelessWidget {
                   selected: type == selected,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => onChanged(type),
+                    onTap: () {
+                      if (type != selected) {
+                        HapticFeedback.selectionClick();
+                      }
+                      onChanged(type);
+                    },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       height: AppLayout.minTouchTarget,
