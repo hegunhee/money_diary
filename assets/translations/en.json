@@ -32,7 +32,8 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "close": "OK",
-    "delete_failed": "Couldn't delete. Please try again."
+    "delete_failed": "Couldn't delete. Please try again.",
+    "year_month_day": "{month}/{day}/{year}"
   },
   "nav": {
     "home": "Home",
@@ -87,7 +88,8 @@
     "upcoming_count": "{}",
     "month_entries_title": "Records for month {month}",
     "empty_title": "No records yet",
-    "empty_description": "Your spending will show up here once you add it."
+    "empty_description": "Your spending will show up here once you add it.",
+    "search": "Search entries"
   },
   "entry": {
     "title": "Add record",
@@ -259,5 +261,12 @@
     "unarchive": "Unarchive",
     "archive_hint": "Archive a project once you're done spending on it. Its records stay viewable; it just stops appearing as a tag when adding records.",
     "archived_hint": "This project is archived and doesn't appear as a tag when adding records."
+  },
+  "search": {
+    "hint": "Name · memo · category · amount",
+    "clear": "Clear search",
+    "guide": "Type a name, memo, category, asset or amount.\nSeparate words with spaces to find entries that contain all of them.",
+    "empty": "No matching entries.",
+    "result_count": "{} entries found"
   }
 }

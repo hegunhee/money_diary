@@ -32,7 +32,8 @@
     "delete": "삭제",
     "cancel": "취소",
     "close": "확인",
-    "delete_failed": "지우지 못했어요. 다시 시도해 주세요."
+    "delete_failed": "지우지 못했어요. 다시 시도해 주세요.",
+    "year_month_day": "{year}년 {month}월 {day}일"
   },
   "nav": {
     "home": "홈",
@@ -87,7 +88,8 @@
     "upcoming_count": "{}건",
     "month_entries_title": "{month}월 가계부 내역",
     "empty_title": "아직 기록이 없어요",
-    "empty_description": "첫 지출을 기록하면 여기에 모여요."
+    "empty_description": "첫 지출을 기록하면 여기에 모여요.",
+    "search": "내역 검색"
   },
   "entry": {
     "title": "내역 추가",
@@ -259,5 +261,12 @@
     "unarchive": "보관 해제",
     "archive_hint": "여행이 끝나 더 쓸 일이 없으면 보관하세요. 기록은 그대로 볼 수 있고, 거래 입력의 프로젝트 태그에서만 빠집니다.",
     "archived_hint": "보관한 프로젝트입니다. 거래 입력의 프로젝트 태그에 나오지 않습니다."
+  },
+  "search": {
+    "hint": "이름 · 메모 · 카테고리 · 금액",
+    "clear": "검색어 지우기",
+    "guide": "찾을 내역의 이름이나 메모, 카테고리, 자산, 금액을 적어 보세요.\n여러 낱말을 띄어 적으면 모두 들어 있는 내역만 찾아요.",
+    "empty": "맞는 내역이 없어요.",
+    "result_count": "찾은 내역 {}건"
   }
 }

@@ -45,7 +45,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
   이 파일의 상수에 있습니다.
 - `controllers/` — `ledgerProvider`(`LedgerController`, 가계부 읽기와 모든 쓰기),
   `selectedMonthProvider` · `todayProvider`(`today_controller.dart`), `mainTabProvider`.
-- `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 표기는
+- `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 검색은 `entry_search.dart`, 표기는
   `ledger_labels.dart` · `won_format.dart`, 금액 입력은 `won_input.dart`.
 - `widgets/` — 공용 UI. `App` 접두사가 붙은 것이 기반 위젯(`AppFillButton` · `AppTapRow` ·
   `AppPressScale` · `AppErrorView` · `showAppSheet` …)이고, 나머지는 여러 화면이 쓰는 가계부 위젯
@@ -63,6 +63,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 | `report` | 월간 분석(카테고리 · 자산 · 프로젝트별 몫)과 몫별 거래 | `report_screen.dart` · `share_entries_screen.dart` |
 | `assets` | 한 달 예산과 자산 목록 관리 | `assets_screen.dart` |
 | `projects` | 프로젝트 더하기·고치기·보관 | `projects_screen.dart` |
+| `search` | 모든 달의 거래를 이름·메모·카테고리·자산·금액으로 찾기 (홈의 검색 버튼) | `search_screen.dart` |
 
 ### `test/`
 
