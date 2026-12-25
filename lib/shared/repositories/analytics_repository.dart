@@ -21,10 +21,10 @@ class AnalyticsRepository {
     {'entry_type': type.name, 'mode': isEdit ? 'edit' : 'new'},
   );
 
-  /// 구글로 로그인해 백업을 켰습니다. [restored]는 서버 백업을 불러왔는지입니다.
-  void googleConnected({required bool restored}) => _log(
+  /// 구글로 로그인해 백업을 켰습니다. [merged]는 서버에 있던 백업과 합쳤는지입니다.
+  void googleConnected({required bool merged}) => _log(
     'google_connected',
-    {'backup': restored ? 'restored' : 'uploaded'},
+    {'backup': merged ? 'merged' : 'uploaded'},
   );
 
   /// 계정과 서버 백업을 지웠습니다.

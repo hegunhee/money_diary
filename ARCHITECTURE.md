@@ -22,8 +22,10 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 
 구글로 로그인한 사용자는 저장할 때마다 바뀐 칸만 Realtime DB `users/{uid}/data/{상자}/{키}` 로
 따라 올립니다(`LedgerRepository.onWrite` → `backupOnWrite` → `BackupRepository.mirror`). 게스트는
-기기에만 저장합니다. 읽기는 언제나 Hive 에서 하고, 백업을 내려받는 것은 로그인할 때 사용자가
-「백업 불러오기」를 고른 경우뿐입니다(`AccountController.restoreBackup`).
+기기에만 저장합니다. 읽기는 언제나 Hive 에서 하고, 백업을 내려받는 것은 구글로
+로그인할 때뿐입니다. 이때 폰과 백업을 줄마다 합치고(`ledger_merge.dart`), 어느 쪽이 최신인지 모르는
+충돌이 있을 때만 사용자에게 묻습니다(`connectGoogle`). 최신인지는 고치거나 지운 때를 남기는
+`ledger_changes` 상자로 가립니다(`LedgerRepository._commit`).
 
 ## 코드 지도
 
@@ -47,10 +49,11 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
   `RecurrenceInterval`), 자산 `AssetAccount`, 카테고리 `LedgerCategory` · `AssetCategory`,
   프로젝트 `Project`. 모두 `toJson` / `fromJson` 으로 직렬화합니다.
 - `repositories/ledger_repository.dart` — `LedgerRepository`. Hive 를 아는 유일한 곳. 상자 이름은
-  이 파일의 상수에 있습니다.
+  `models/ledger_boxes.dart` 에 있습니다.
 - `controllers/` — `ledgerProvider`(`LedgerController`, 가계부 읽기와 모든 쓰기),
   `selectedMonthProvider` · `todayProvider`(`today_controller.dart`), `mainTabProvider`.
-- `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 검색은 `entry_search.dart`, 표기는
+- `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 검색은 `entry_search.dart`, 폰과 백업 합치기는
+  `ledger_merge.dart`, 표기는
   `ledger_labels.dart` · `won_format.dart`, 금액 입력은 `won_input.dart`.
 - `widgets/` — 공용 UI. `App` 접두사가 붙은 것이 기반 위젯(`AppFillButton` · `AppTapRow` ·
   `AppPressScale` · `AppErrorView` · `showAppSheet` …)이고, 나머지는 여러 화면이 쓰는 가계부 위젯

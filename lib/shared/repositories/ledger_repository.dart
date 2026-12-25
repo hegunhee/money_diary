@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
+import 'package:money_diary/shared/models/ledger_boxes.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/ledger_write.dart';
@@ -26,31 +27,24 @@ final ledgerWriteListenerProvider = Provider<void Function(LedgerWrite)?>(
 /// 거래·자산·프로젝트를 상자 하나씩에 id를 키로 저장합니다. 여러 상자에 걸친 쓰기는
 /// [_commit]으로 기록을 먼저 남겨, 도중에 앱이 죽어도 상자끼리 어긋나지 않게 합니다.
 class LedgerRepository {
-  LedgerRepository({this.onWrite});
+  LedgerRepository({this.onWrite, this.now = DateTime.now});
 
   /// 쓰기를 마친 뒤 쓴 내용을 받습니다. 백업이 바뀐 칸만 서버로 옮길 때 씁니다.
   final void Function(LedgerWrite write)? onWrite;
 
-  /// 백업·복원으로 옮기는 상자들
-  static const List<String> backedUpBoxes = [
-    _entries,
-    _assets,
-    _projects,
-    _categories,
-    _assetCategories,
-    _settings,
-  ];
+  /// 고치거나 지운 때로 남길 지금 시각
+  final DateTime Function() now;
 
-  static const _entries = 'ledger_entries';
-  static const _assets = 'ledger_assets';
-  static const _projects = 'ledger_projects';
-  static const _categories = 'ledger_categories';
-  static const _assetCategories = 'ledger_asset_categories';
-  static const _settings = 'ledger_settings';
-  static const _monthlyBudget = 'monthlyBudget';
-  static const _initialized = 'initialized';
-  static const _assetOrder = 'assetOrder';
-  static const _skippedOccurrences = 'skippedOccurrences';
+  static const String _entries = LedgerBoxes.entries;
+  static const String _assets = LedgerBoxes.assets;
+  static const String _projects = LedgerBoxes.projects;
+  static const String _categories = LedgerBoxes.categories;
+  static const String _assetCategories = LedgerBoxes.assetCategories;
+  static const String _settings = LedgerBoxes.settings;
+  static const String _monthlyBudget = LedgerSettings.monthlyBudget;
+  static const String _initialized = LedgerSettings.initialized;
+  static const String _assetOrder = LedgerSettings.assetOrder;
+  static const String _skippedOccurrences = LedgerSettings.skippedOccurrences;
   static const _journal = 'ledger_journal';
   static const _pending = 'pending';
 
@@ -65,13 +59,7 @@ class LedgerRepository {
   }
 
   Future<bool> _hasData() async {
-    for (final name in [
-      _entries,
-      _assets,
-      _projects,
-      _categories,
-      _assetCategories,
-    ]) {
+    for (final name in LedgerBoxes.rows) {
       if ((await _box(name)).isNotEmpty) {
         return true;
       }
@@ -144,6 +132,7 @@ class LedgerRepository {
           _initialized: true,
         },
       },
+      unstamped: LedgerBoxes.backedUp,
     );
   }
 
@@ -152,14 +141,19 @@ class LedgerRepository {
       saveEntries([entry], assets);
 
   /// 거래 여러 건과, 그 거래들로 잔액이 바뀐 자산을 함께 저장합니다.
+  ///
+  /// 반복으로 앱이 스스로 만든 거래면 [isAutomatic]을 켭니다. 고친 때를 남기지 않아, 합칠 때
+  /// 사용자가 고치거나 지운 쪽을 이기지 않습니다.
   Future<void> saveEntries(
     List<LedgerEntry> entries,
-    List<AssetAccount> assets,
-  ) => _commit(
+    List<AssetAccount> assets, {
+    bool isAutomatic = false,
+  }) => _commit(
     put: {
       _entries: {for (final entry in entries) entry.id: entry.toJson()},
       _assets: {for (final asset in assets) asset.id: asset.toJson()},
     },
+    unstamped: [_assets, if (isAutomatic) _entries],
   );
 
   /// 거래 한 건을 지우고, 잔액을 되돌린 자산을 함께 저장합니다.
@@ -181,6 +175,7 @@ class LedgerRepository {
       if (skippedOccurrences != null)
         _settings: {_skippedOccurrences: skippedOccurrences.toList()},
     },
+    unstamped: const [_assets],
   );
 
   /// 자산 하나를 더하거나 고쳐 저장합니다.
@@ -267,27 +262,79 @@ class LedgerRepository {
   ///
   /// 반영을 마치면 [onWrite] 로 쓴 내용을 알립니다. 복원처럼 서버에서 받은 것을 쓸 때는
   /// [notify] 를 꺼 같은 내용을 다시 올리지 않습니다.
+  ///
+  /// 사용자가 고치거나 지운 때도 함께 남깁니다. [unstamped]에 든 상자는 남기지 않습니다 —
+  /// 거래를 따라 바뀐 자산 잔액처럼 사용자가 직접 고친 것이 아닐 때 씁니다.
   Future<void> _commit({
     Map<String, Map<String, Object?>> put = const {},
     Map<String, List<String>> delete = const {},
     bool notify = true,
+    List<String> unstamped = const [],
   }) async {
     await _recover();
+    final stamps = await _stamps(put, delete, unstamped);
+    final puts = {
+      ...put,
+      if (stamps.isNotEmpty) LedgerBoxes.changes: stamps,
+    };
     final journal = await Hive.openBox<Object>(_journal);
-    final write = <String, Object>{'put': put, 'delete': delete};
+    final write = <String, Object>{'put': puts, 'delete': delete};
     await journal.put(_pending, write);
     await applyWrite(write);
     await journal.delete(_pending);
     if (notify) {
-      onWrite?.call(LedgerWrite(put: put, delete: delete));
+      onWrite?.call(LedgerWrite(put: puts, delete: delete));
     }
   }
+
+  /// 이번 쓰기로 바뀌는 줄들의 변경 기록([LedgerBoxes.changes])을 만듭니다.
+  Future<Map<String, Map<String, Object>>> _stamps(
+    Map<String, Map<String, Object?>> put,
+    Map<String, List<String>> delete,
+    List<String> unstamped,
+  ) async {
+    final at = now().millisecondsSinceEpoch;
+    final stamps = <String, Map<String, Object>>{};
+    for (final MapEntry(key: name, value: ids) in delete.entries) {
+      if (!unstamped.contains(name)) {
+        for (final id in ids) {
+          stamps[LedgerBoxes.changeKey(name, id)] = {'at': at, 'deleted': true};
+        }
+      }
+    }
+    for (final MapEntry(key: name, value: rows) in put.entries) {
+      if (unstamped.contains(name)) {
+        continue;
+      }
+      final box = name == _settings ? null : await _box(name);
+      for (final MapEntry(key: id, value: row) in rows.entries) {
+        if (box == null || _isEdited(box.get(id), row! as Map)) {
+          stamps[LedgerBoxes.changeKey(name, id)] = {
+            'at': at,
+            'deleted': false,
+          };
+        }
+      }
+    }
+    return stamps;
+  }
+
+  /// 사용자가 볼 수 있는 내용이 달라졌는지 여부. 반복이 다음 차례를 넘긴 표시는 세지 않습니다.
+  static bool _isEdited(
+    Map<dynamic, dynamic>? before,
+    Map<dynamic, dynamic> after,
+  ) =>
+      before == null ||
+      !mapEquals(
+        {...before}..remove('recurrenceHandled'),
+        {...after}..remove('recurrenceHandled'),
+      );
 
   /// 백업할 상자 전체를 상자 이름 → (키 → 값) 으로 읽습니다. 처음 백업할 때 씁니다.
   Future<Map<String, Map<String, Object?>>> snapshot() async {
     await _recover();
     return {
-      for (final name in backedUpBoxes)
+      for (final name in LedgerBoxes.backedUp)
         name: {
           for (final MapEntry(:key, :value)
               in (name == _settings
@@ -304,7 +351,7 @@ class LedgerRepository {
     await _recover();
     await _commit(
       delete: {
-        for (final name in backedUpBoxes)
+        for (final name in LedgerBoxes.backedUp)
           name: [
             for (final key
                 in name == _settings
@@ -314,10 +361,11 @@ class LedgerRepository {
           ],
       },
       put: {
-        for (final name in backedUpBoxes) name: {...?boxes[name]},
+        for (final name in LedgerBoxes.backedUp) name: {...?boxes[name]},
         _settings: {...?boxes[_settings], _initialized: true},
       },
       notify: false,
+      unstamped: LedgerBoxes.backedUp,
     );
   }
 
