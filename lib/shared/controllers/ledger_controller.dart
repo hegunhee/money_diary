@@ -63,7 +63,9 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
       byId[entry.id] = entry;
       entries = _upsert(entries, entry, (e) => e.id);
     }
-    await ref.read(ledgerRepositoryProvider).saveEntries(changed, assets);
+    await ref
+        .read(ledgerRepositoryProvider)
+        .saveEntries(changed, assets, isAutomatic: true);
     return book.copyWith(entries: entries, assets: assets);
   }
 

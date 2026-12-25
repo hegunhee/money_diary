@@ -44,8 +44,9 @@ class FakeLedgerRepository implements LedgerRepository {
   @override
   Future<void> saveEntries(
     List<LedgerEntry> entries,
-    List<AssetAccount> assets,
-  ) async {
+    List<AssetAccount> assets, {
+    bool isAutomatic = false,
+  }) async {
     saved.addAll(entries);
   }
 
@@ -101,6 +102,9 @@ class FakeLedgerRepository implements LedgerRepository {
 
   @override
   void Function(LedgerWrite write)? get onWrite => null;
+
+  @override
+  DateTime Function() get now => DateTime.now;
 
   @override
   Future<Map<String, Map<String, Object?>>> snapshot() async => const {};

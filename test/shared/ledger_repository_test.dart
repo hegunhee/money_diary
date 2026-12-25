@@ -270,4 +270,31 @@ void main() {
     expect(restored.monthlyBudget, original.monthlyBudget);
     expect(await source.isInitialized(), isTrue);
   });
+
+  test('사용자가 고치고 지운 때만 남기고, 잔액 변화와 자동 등록은 남기지 않는다', () async {
+    final repository = LedgerRepository(now: () => DateTime(2026, 3, 18));
+    final sample = buildSampleLedger(DateTime(2026, 3, 18));
+    await repository.seed(sample);
+    Future<Set<String>> changed() async =>
+        (await repository.snapshot())['ledger_changes']!.keys.toSet();
+    expect(await changed(), isEmpty);
+
+    final first = sample.entries.first;
+    await repository.saveEntries(
+      [first.asNextOccurrence(id: 'auto', occurredAt: first.occurredAt)],
+      sample.assets,
+      isAutomatic: true,
+    );
+    await repository.saveEntry(first.asRecurrenceHandled(), sample.assets);
+    expect(await changed(), isEmpty);
+
+    await repository.deleteEntry(first.id, sample.assets);
+    await repository.saveProject(
+      sample.projects.single.withArchived(isArchived: true),
+    );
+    expect(await changed(), {
+      'ledger_entries:${first.id}',
+      'ledger_projects:${sample.projects.single.id}',
+    });
+  });
 }

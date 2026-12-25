@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/controllers/account_controller.dart';
 import 'package:money_diary/shared/repositories/analytics_repository.dart';
-import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
 
 /// 구글로 로그인하고 백업을 맞춥니다. 로그인해 백업이 켜졌으면 true 입니다.
 ///
-/// 서버에 백업이 없으면 이 폰의 기록을 올립니다. 백업이 있으면 불러올지만 묻습니다 —
-/// 게스트가 실수로 서버 백업을 덮어쓰지 않도록 이 폰 기록으로 바꾸는 길은 두지 않습니다.
-/// 불러오지 않으면 로그아웃해 게스트로 남습니다.
+/// 서버에 백업이 없으면 이 폰의 기록을 올리고, 있으면 둘을 합칩니다. 충돌이 있을 때만 이 폰과
+/// 백업 중 어느 쪽을 남길지 한 번 묻습니다. 고르지 않고 닫으면 로그아웃해 게스트로 남습니다.
 Future<bool> connectGoogle(BuildContext context, WidgetRef ref) async {
   final account = ref.read(accountProvider.notifier);
   Future<bool> fail(String message) async {
@@ -33,45 +31,49 @@ Future<bool> connectGoogle(BuildContext context, WidgetRef ref) async {
     return fail('account.sign_in_failed'.tr());
   }
   try {
-    final last = await account.lastBackupAt();
-    if (last == null) {
+    if (await account.lastBackupAt() == null) {
       await account.uploadThisPhone();
-      ref.read(analyticsRepositoryProvider).googleConnected(restored: false);
+      ref.read(analyticsRepositoryProvider).googleConnected(merged: false);
+      account.finishConnecting();
       return true;
     }
-    if (!context.mounted) {
-      return false;
+    var merged = await account.mergeBackup();
+    if (merged.conflicts > 0) {
+      final preferServer = context.mounted
+          ? await _askPreferServer(context, merged.conflicts)
+          : null;
+      if (preferServer == null) {
+        await account.signOut();
+        return false;
+      }
+      if (!preferServer) {
+        merged = await account.mergeBackup(preferServer: false);
+      }
     }
-    if (await _askRestore(context, last) ?? false) {
-      await account.restoreBackup();
-      ref.read(analyticsRepositoryProvider).googleConnected(restored: true);
-      return true;
-    }
-    await account.signOut();
-    return false;
+    await account.applyMerged(merged);
+    ref.read(analyticsRepositoryProvider).googleConnected(merged: true);
+    account.finishConnecting();
+    return true;
   } on Object {
     return fail('account.backup_failed'.tr());
   }
 }
 
-Future<bool?> _askRestore(BuildContext context, DateTime last) =>
+/// 충돌한 기록을 백업 쪽으로 남기면 true, 이 폰 쪽이면 false 입니다.
+Future<bool?> _askPreferServer(BuildContext context, int conflicts) =>
     showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('account.restore_title'.tr()),
-        content: Text(
-          'account.restore_message'.tr(
-            args: ['${dottedDateLabel(last)} ${timeLabel(last)}'],
-          ),
-        ),
+        title: Text('account.conflict_title'.tr()),
+        content: Text('account.conflict_message'.tr(args: ['$conflicts'])),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('common.cancel'.tr()),
+            child: Text('account.conflict_phone'.tr()),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('account.restore'.tr()),
+            child: Text('account.conflict_server'.tr()),
           ),
         ],
       ),
