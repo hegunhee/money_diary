@@ -76,6 +76,12 @@ List<CategoryShare> categoryShares(Iterable<LedgerEntry> entries) {
   ]..sort((a, b) => b.amount.compareTo(a.amount));
 }
 
+/// [category]의 몫에 드는 거래인지 가립니다. 카테고리가 없는 지출은 [categoryShares]처럼
+/// 기타로 봅니다.
+bool isInCategoryShare(LedgerEntry entry, LedgerCategory category) =>
+    entry.type == EntryType.expense &&
+    (entry.category ?? LedgerCategory.etc) == category;
+
 /// 결제 수단별 지출 몫을 금액이 큰 순서로 냅니다. 수입·이체는 세지 않습니다.
 ///
 /// [assets]에 없는 자산(완전히 지운 자산)의 지출은 몫으로 보여 줄 수 없으므로 비율의
@@ -127,6 +133,14 @@ bool assetInUse(Iterable<LedgerEntry> entries, String assetId) => entries.any(
 bool keepsBalanceDirection(AssetKind from, AssetKind to) =>
     from.countsTowardNetWorth == to.countsTowardNetWorth;
 
+/// 자산의 종류를 [kind]로 바꿀 수 있는지 여부. 거래가 있으면 잔액이 움직이는 방향이 같은
+/// 종류로만 바꿀 수 있습니다.
+bool canChangeKind(
+  Iterable<LedgerEntry> entries,
+  AssetAccount asset,
+  AssetKind kind,
+) => keepsBalanceDirection(asset.kind, kind) || !assetInUse(entries, asset.id);
+
 /// 프로젝트에 묶인 지출의 합입니다. 기간과 상관없이 전체를 셉니다.
 int projectSpent(Iterable<LedgerEntry> entries, String projectId) {
   var spent = 0;
@@ -142,11 +156,9 @@ int projectSpent(Iterable<LedgerEntry> entries, String projectId) {
 ///
 /// 시작 전이면 기간 전체 날 수로 나눕니다. 이미 끝났거나 남은 예산이 없으면 0입니다.
 int projectDailyAllowance(Project project, int spent, DateTime today) {
-  DateTime day(DateTime at) => DateTime.utc(at.year, at.month, at.day);
   final remaining = project.budget - spent;
-  final start = day(project.startDate);
-  final from = day(today).isAfter(start) ? day(today) : start;
-  final days = day(project.endDate).difference(from).inDays + 1;
+  final from = today.isAfter(project.startDate) ? today : project.startDate;
+  final days = daysBetween(from, project.endDate) + 1;
   return remaining <= 0 || days <= 0 ? 0 : remaining ~/ days;
 }
 
@@ -351,6 +363,19 @@ int dailyAverage(int expense, DateTime month, DateTime today) {
   return expense ~/
       (current ? today.day : DateTime(month.year, month.month + 1, 0).day);
 }
+
+/// 시각을 뗀 [from]에서 [to]까지의 날 수. [to]가 앞서면 음수입니다.
+///
+/// 서머타임으로 하루가 23시간인 날에도 하루로 세도록 UTC 날짜로 뺍니다.
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+/// [before]에서 [after]로 바뀐 비율. [before]가 0이면 견줄 수 없어 null입니다.
+double? changeRate(int before, int after) =>
+    before == 0 ? null : (after - before) / before;
 
 /// 예산에서 쓴 비율 (0 이상). 예산이 없으면 0입니다.
 double budgetUsage(int expense, int budget) =>

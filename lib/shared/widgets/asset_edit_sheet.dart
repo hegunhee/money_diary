@@ -8,6 +8,7 @@ import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/asset_category.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
+import 'package:money_diary/shared/util/new_id.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/util/won_input.dart';
 import 'package:money_diary/shared/widgets/app_fill_button.dart';
@@ -70,8 +71,7 @@ class AssetEditSheet extends HookConsumerWidget {
       final book = ref.read(ledgerProvider).value;
       if (editing != null &&
           book != null &&
-          !keepsBalanceDirection(editing.kind, category.value.kind) &&
-          assetInUse(book.entries, editing.id)) {
+          !canChangeKind(book.entries, editing, category.value.kind)) {
         error.value = 'assets.asset_kind_locked'.tr();
         return;
       }
@@ -92,9 +92,7 @@ class AssetEditSheet extends HookConsumerWidget {
             .read(ledgerProvider.notifier)
             .saveAsset(
               AssetAccount(
-                id:
-                    base?.id ??
-                    'asset-${DateTime.now().microsecondsSinceEpoch}',
+                id: base?.id ?? newId('asset'),
                 name: trimmed,
                 kind: category.value.kind,
                 customCategory: category.value.isCustom ? category.value : null,
