@@ -9,6 +9,7 @@ import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/project.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
+import 'package:money_diary/shared/util/new_id.dart';
 import 'package:money_diary/shared/util/won_format.dart';
 import 'package:money_diary/shared/util/won_input.dart';
 import 'package:money_diary/shared/widgets/app_fill_button.dart';
@@ -88,9 +89,7 @@ class ProjectEditSheet extends HookConsumerWidget {
             .read(ledgerProvider.notifier)
             .saveProject(
               Project(
-                id:
-                    editing?.id ??
-                    'project-${DateTime.now().microsecondsSinceEpoch}',
+                id: editing?.id ?? newId('project'),
                 name: name.text.trim(),
                 startDate: period.value.start,
                 endDate: period.value.end,

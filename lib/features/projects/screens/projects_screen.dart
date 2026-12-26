@@ -86,11 +86,11 @@ class ProjectsScreen extends ConsumerWidget {
           final sections = [
             (
               'project.title_active'.tr(),
-              book.projects.where((p) => !p.isArchived),
+              book.activeProjects,
             ),
             (
               'project.title_archived'.tr(),
-              book.projects.where((p) => p.isArchived),
+              book.archivedProjects,
             ),
           ];
           return AppContentWidth(

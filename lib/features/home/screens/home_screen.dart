@@ -56,9 +56,6 @@ class HomeScreen extends ConsumerWidget {
         data: (book) {
           final entries = entriesInMonth(book.entries, month);
           final totals = totalsOf(entries);
-          final projects = book.projects.where(
-            (project) => !project.isArchived,
-          );
           final upcoming = isThisMonth
               ? upcomingRecurringEntries(
                   book.entries,
@@ -122,7 +119,7 @@ class HomeScreen extends ConsumerWidget {
                   onAdd: (type) =>
                       Navigator.of(context).push(EntryScreen.route(type: type)),
                 ),
-                for (final project in projects) ...[
+                for (final project in book.activeProjects) ...[
                   const SizedBox(height: AppSpacing.lg),
                   ProjectCard(
                     project: project,

@@ -120,6 +120,7 @@ class AccountController extends AsyncNotifier<Account> {
     if (!await _accounts.deleteAccount()) {
       return false;
     }
+    ref.read(analyticsRepositoryProvider).accountDeleted();
     state = AsyncData(await _accounts.current());
     return true;
   }
