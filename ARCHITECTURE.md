@@ -24,7 +24,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 따라 올립니다(`LedgerRepository.onWrite` → `backupOnWrite` → `BackupRepository.mirror`). 게스트는
 기기에만 저장합니다. 읽기는 언제나 Hive 에서 하고, 백업을 내려받는 것은 구글로
 로그인할 때뿐입니다. 이때 폰과 백업을 줄마다 합치고(`ledger_merge.dart`), 어느 쪽이 최신인지 모르는
-충돌이 있을 때만 사용자에게 묻습니다(`connectGoogle`). 최신인지는 고치거나 지운 때를 남기는
+충돌이 있을 때만 사용자에게 묻습니다(`AccountController.connectGoogle`). 최신인지는 고치거나 지운 때를 남기는
 `ledger_changes` 상자로 가립니다(`LedgerRepository._commit`).
 
 ## 코드 지도
