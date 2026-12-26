@@ -7,9 +7,11 @@ import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/project.dart';
+import 'package:money_diary/shared/repositories/analytics_repository.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
+import 'package:money_diary/shared/util/new_id.dart';
 
 /// 가계부 Provider
 final ledgerProvider = AsyncNotifierProvider<LedgerController, LedgerBook>(
@@ -86,6 +88,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
         book.copyWith(entries: [...book.entries, entry], assets: assets),
       ),
     );
+    ref.read(analyticsRepositoryProvider).entrySaved(entry.type, isEdit: false);
   });
 
   /// 거래를 고칩니다. 예전 값으로 반영했던 잔액을 되돌린 뒤 새 값으로 다시 반영합니다.
@@ -119,6 +122,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
         book.copyWith(entries: entries, assets: assets),
       ),
     );
+    ref.read(analyticsRepositoryProvider).entrySaved(entry.type, isEdit: true);
   });
 
   /// 거래를 지우고 잔액을 되돌립니다.
@@ -162,9 +166,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   Future<void> saveAsset(AssetAccount asset) => _serialized(() async {
     final book = await future;
     final old = book.assetById(asset.id);
-    if (old != null &&
-        !keepsBalanceDirection(old.kind, asset.kind) &&
-        assetInUse(book.entries, asset.id)) {
+    if (old != null && !canChangeKind(book.entries, old, asset.kind)) {
       throw StateError('거래가 있는 자산의 잔액 방향을 바꿀 수 없습니다.');
     }
     await ref.read(ledgerRepositoryProvider).saveAsset(asset);
@@ -248,7 +250,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
           return null;
         }
         final category = LedgerCategory(
-          id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+          id: newId('custom'),
           type: type,
           customName: name,
         );
@@ -281,7 +283,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
           return null;
         }
         final category = AssetCategory(
-          id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+          id: newId('custom'),
           kind: kind,
           customName: name,
         );

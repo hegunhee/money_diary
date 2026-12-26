@@ -29,6 +29,17 @@ class LedgerBook {
 
   final List<Project> projects;
 
+  /// 진행 중인 프로젝트. 보관한 것은 빠집니다.
+  List<Project> get activeProjects => [
+    for (final project in projects)
+      if (!project.isArchived) project,
+  ];
+
+  List<Project> get archivedProjects => [
+    for (final project in projects)
+      if (project.isArchived) project,
+  ];
+
   /// 사용자가 더한 카테고리. 기본 카테고리는 들어 있지 않습니다.
   final List<LedgerCategory> categories;
 

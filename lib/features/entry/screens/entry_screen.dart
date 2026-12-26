@@ -19,7 +19,7 @@ import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/entry_delete_choice.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
-import 'package:money_diary/shared/repositories/analytics_repository.dart';
+import 'package:money_diary/shared/util/entry_form.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/util/won_format.dart';
@@ -121,27 +121,17 @@ class EntryScreen extends HookConsumerWidget {
     final toAsset = toAssetId.value == asset?.id
         ? null
         : book.assetById(toAssetId.value);
-    // 지운 자산은 고를 수 없지만, 그 자산으로 적은 거래를 고칠 때는 그대로 둡니다.
-    final pickableAssets = [
-      ...book.visibleAssets,
-      if (asset != null && asset.isHidden) asset,
-    ];
-    final receivableAssets = [
-      for (final other in [
-        ...book.visibleAssets,
-        if (toAsset != null && toAsset.isHidden) toAsset,
-      ])
-        if (other.id != asset?.id) other,
-    ];
-    final editingCategory = editing?.category;
-    final categories = [
-      ...book.categoriesOf(type.value),
-      // 고치는 거래의 카테고리가 지워졌어도 저장하면서 바뀌지 않게 계속 보여 줍니다.
-      if (editingCategory != null &&
-          editingCategory.type == type.value &&
-          !book.categoriesOf(type.value).contains(editingCategory))
-        editingCategory,
-    ];
+    final assets = pickableAssets(book, selected: asset);
+    final toAssets = pickableAssets(
+      book,
+      selected: toAsset,
+      exceptId: asset?.id,
+    );
+    final categories = pickableCategories(
+      book,
+      type.value,
+      current: editing?.category,
+    );
     // 이체에는 카테고리가 없습니다.
     final selectedCategory = categories.isEmpty
         ? null
@@ -173,17 +163,8 @@ class EntryScreen extends HookConsumerWidget {
     }
 
     final today = ref.watch(todayProvider);
-    // 날짜를 그대로 두고 고칠 때는 처음 반복을 건 날을 지킵니다.
-    final recurringDay =
-        editing != null &&
-            DateUtils.isSameDay(editing.occurredAt, occurredAt.value)
-        ? editing.recurringDay ?? occurredAt.value.day
-        : occurredAt.value.day;
-    // 보관한 프로젝트는 새로 붙일 수 없습니다. 이미 붙어 있던 거래를 고칠 때만 보여 줍니다.
-    final taggableProjects = [
-      for (final project in book.projects)
-        if (!project.isArchived || project.id == projectId.value) project,
-    ];
+    final recurringDay = recurringDayFor(occurredAt.value, editing: editing);
+    final projects = taggableProjects(book, selectedId: projectId.value);
 
     void moveDay(int daysAgo) {
       final at = occurredAt.value;
@@ -234,31 +215,20 @@ class EntryScreen extends HookConsumerWidget {
       if (found.isNotEmpty) {
         return;
       }
-      final name = title.text.trim();
-      final draft = LedgerEntry(
-        id: editing?.id ?? '${DateTime.now().microsecondsSinceEpoch}',
+      final draft = composeEntry(
         type: type.value,
         amount: parseWon(amount.text),
-        title: name.isNotEmpty
-            ? name
-            : isTransfer
-            ? '${asset!.name} → ${toAsset!.name}'
-            : selectedCategory?.label ?? '',
+        title: title.text,
+        memo: memo.text,
         occurredAt: occurredAt.value,
-        assetId: asset!.id,
-        toAssetId: isTransfer ? toAsset!.id : null,
-        category: isTransfer ? null : selectedCategory,
-        // 세부 분류는 이 화면에서 고치지 않으므로 카테고리가 그대로일 때만 남깁니다.
-        detail: selectedCategory != null && selectedCategory == source?.category
-            ? source?.detail
-            : null,
-        projectId: isTransfer ? null : projectId.value,
-        memo: memo.text.trim().isEmpty ? null : memo.text.trim(),
-        isRecurring: interval.value != null,
-        recurringDay: interval.value == null ? null : recurringDay,
-        recurrenceInterval: interval.value ?? RecurrenceInterval.monthly,
-        recurrenceHandled:
-            interval.value != null && (editing?.recurrenceHandled ?? false),
+        asset: asset!,
+        categoryLabel: selectedCategory?.label ?? '',
+        toAsset: toAsset,
+        category: selectedCategory,
+        projectId: projectId.value,
+        interval: interval.value,
+        editing: editing,
+        copyFrom: copyFrom,
       );
       saving.value = true;
       saveFailed.value = false;
@@ -267,9 +237,6 @@ class EntryScreen extends HookConsumerWidget {
         await (editing == null
             ? controller.addEntry(draft)
             : controller.updateEntry(draft));
-        ref
-            .read(analyticsRepositoryProvider)
-            .entrySaved(draft.type, isEdit: editing != null);
         // 저장이 끝났다는 것을 손끝으로도 알려, 화면이 바뀌지 않는 「계속 입력」에서도 저장된 것을 압니다.
         unawaited(HapticFeedback.mediumImpact());
         if (!context.mounted) {
@@ -492,7 +459,7 @@ class EntryScreen extends HookConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AssetPickerTile(
-                    assets: pickableAssets,
+                    assets: assets,
                     selected: asset,
                     onChanged: (value) => assetId.value = value.id,
                   ),
@@ -513,7 +480,7 @@ class EntryScreen extends HookConsumerWidget {
                         color: colors.textSecondary,
                       ),
                     ),
-                    if (receivableAssets.isEmpty) ...[
+                    if (toAssets.isEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'entry.transfer_need_asset'.tr(),
@@ -535,7 +502,7 @@ class EntryScreen extends HookConsumerWidget {
                       ),
                     ] else
                       AssetPickerTile(
-                        assets: receivableAssets,
+                        assets: toAssets,
                         selected: toAsset,
                         onChanged: (value) => toAssetId.value = value.id,
                       ),
@@ -637,7 +604,7 @@ class EntryScreen extends HookConsumerWidget {
                   ],
                 ),
               ),
-              if (taggableProjects.isNotEmpty) ...[
+              if (projects.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 EntrySectionCard(
                   icon: Icons.folder_outlined,
@@ -655,7 +622,7 @@ class EntryScreen extends HookConsumerWidget {
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
                         children: [
-                          for (final project in taggableProjects)
+                          for (final project in projects)
                             AppFilterChip(
                               label: project.name,
                               icon: Icons.flight_takeoff,

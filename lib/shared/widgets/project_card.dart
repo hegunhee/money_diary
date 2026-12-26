@@ -39,17 +39,11 @@ class ProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final remaining = project.budget - spent;
-    final ended = project.endDate.isBefore(
-      DateTime(today.year, today.month, today.day),
-    );
+    final ended = daysBetween(today, project.endDate) < 0;
     final daily = project.isArchived
         ? 0
         : projectDailyAllowance(project, spent, today);
-    final daysLeft = DateTime(
-      project.startDate.year,
-      project.startDate.month,
-      project.startDate.day,
-    ).difference(DateTime(today.year, today.month, today.day)).inDays;
+    final daysLeft = daysBetween(today, project.startDate);
     final period = [
       '${dottedDateLabel(project.startDate)} ~ ${dottedDateLabel(project.endDate).substring(5)}',
       if (daysLeft > 0) '(D-$daysLeft)',

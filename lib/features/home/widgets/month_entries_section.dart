@@ -6,6 +6,7 @@ import 'package:money_diary/core/themes/app_typography.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/ledger_summary.dart';
+import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
 import 'package:money_diary/shared/widgets/app_card.dart';
@@ -46,11 +47,7 @@ class MonthEntriesSection extends StatelessWidget {
   final ValueChanged<LedgerEntry> onEntryLongPress;
 
   String _dayLabel(DateTime date) {
-    final gap = DateTime(
-      today.year,
-      today.month,
-      today.day,
-    ).difference(date).inDays;
+    final gap = daysBetween(date, today);
     final label = '${monthDayLabel(date)} ${weekdayShortLabel(date)}';
     return switch (gap) {
       0 => '${'common.today'.tr()} · $label',

@@ -15,7 +15,6 @@ import 'package:money_diary/features/report/widgets/share_donut_chart.dart';
 import 'package:money_diary/features/report/widgets/share_row.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
-import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/project.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
@@ -76,9 +75,7 @@ class ReportScreen extends HookConsumerWidget {
             [for (final share in categories) share.category.label],
             [
               for (final share in categories)
-                (entry) =>
-                    entry.type == EntryType.expense &&
-                    (entry.category ?? LedgerCategory.etc) == share.category,
+                (entry) => isInCategoryShare(entry, share.category),
             ],
             index,
           );
@@ -102,9 +99,7 @@ class ReportScreen extends HookConsumerWidget {
             ],
             index,
           );
-          final change = previous.expense == 0
-              ? null
-              : (totals.expense - previous.expense) / previous.expense;
+          final change = changeRate(previous.expense, totals.expense);
 
           return AppContentWidth(
             child: ListView(

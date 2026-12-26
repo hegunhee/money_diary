@@ -53,7 +53,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 - `controllers/` — `ledgerProvider`(`LedgerController`, 가계부 읽기와 모든 쓰기),
   `selectedMonthProvider` · `todayProvider`(`today_controller.dart`), `mainTabProvider`.
 - `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 검색은 `entry_search.dart`, 폰과 백업 합치기는
-  `ledger_merge.dart`, 표기는
+  `ledger_merge.dart`, 거래 입력에서 고를 수 있는 것과 저장할 거래 만들기는 `entry_form.dart`, 표기는
   `ledger_labels.dart` · `won_format.dart`, 금액 입력은 `won_input.dart`.
 - `widgets/` — 공용 UI. `App` 접두사가 붙은 것이 기반 위젯(`AppFillButton` · `AppTapRow` ·
   `AppPressScale` · `AppErrorView` · `showAppSheet` …)이고, 나머지는 여러 화면이 쓰는 가계부 위젯
@@ -86,6 +86,8 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 - **의존은 `features → shared → core` 한 방향.** `core` 는 앱의 다른 코드를 모르고, `shared` 는
   `features` 를 모릅니다. feature 끼리는 다른 feature 의 `screens/` 만 가져다 씁니다(화면을 열거나
   `main` 이 탭에 넣기 위해). 여러 feature 가 같은 위젯·모델을 쓰게 되면 `shared/` 로 옮깁니다.
+- **화면과 위젯은 저장소를 직접 부르지 않습니다.** 저장 순서와 Analytics 기록은 컨트롤러에, 계산과 규칙은
+  `shared/util/` 의 순수 함수에 둡니다. 화면은 입력을 넘기고 묻고 결과를 보여 주기만 합니다.
 - **Hive 는 `LedgerRepository` 안에만 있습니다.** 컨트롤러와 화면은 모델만 다룹니다. 그래서
   테스트는 저장소 하나만 바꿔 끼우면 됩니다.
 - **가계부 쓰기는 `LedgerController` 메서드로만.** 거래를 더하고·고치고·지울 때 자산 잔액을 같은
