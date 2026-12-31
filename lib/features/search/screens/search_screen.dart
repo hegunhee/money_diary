@@ -14,11 +14,11 @@ import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/entry_search.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
-import 'package:money_diary/shared/widgets/app_card.dart';
 import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_error_view.dart';
 import 'package:money_diary/shared/widgets/daily_ledger_section.dart';
 import 'package:money_diary/shared/widgets/entry_delete_dialog.dart';
+import 'package:money_diary/shared/widgets/totals_card.dart';
 
 /// 거래 검색 — 모든 달의 거래를 이름·메모·카테고리·자산·프로젝트·금액으로 찾습니다.
 class SearchScreen extends HookConsumerWidget {
@@ -140,54 +140,9 @@ class SearchScreen extends HookConsumerWidget {
                 else if (found.isEmpty)
                   message('search.empty'.tr())
                 else ...[
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'search.result_count'.tr(args: ['${found.length}']),
-                          style: AppTypography.labelMd.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Row(
-                          children: [
-                            for (final type in [
-                              EntryType.expense,
-                              EntryType.income,
-                            ])
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'report.total_${type.name}'.tr(),
-                                      style: AppTypography.labelSm.copyWith(
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                    Text(
-                                      signedWonLabel(
-                                        type,
-                                        type == EntryType.expense
-                                            ? totals.expense
-                                            : totals.income,
-                                      ),
-                                      style: AppTypography.amountMd.copyWith(
-                                        color: type == EntryType.expense
-                                            ? colors.expense
-                                            : colors.income,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  TotalsCard(
+                    label: 'search.result_count'.tr(args: ['${found.length}']),
+                    totals: totals,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   for (final day in groupByDay(found))

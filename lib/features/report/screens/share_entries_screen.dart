@@ -13,12 +13,12 @@ import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
-import 'package:money_diary/shared/widgets/app_card.dart';
 import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_error_view.dart';
 import 'package:money_diary/shared/widgets/app_filter_chip.dart';
 import 'package:money_diary/shared/widgets/daily_ledger_section.dart';
 import 'package:money_diary/shared/widgets/entry_delete_dialog.dart';
+import 'package:money_diary/shared/widgets/totals_card.dart';
 
 /// 조건 하나(분석의 몫, 홈의 총 수입·총 지출)에 드는 고른 달의 거래를 날짜별로 보여 줍니다.
 /// 같은 묶음의 다른 조건으로는 위쪽 칩이나 좌우로 밀어서 옮겨 갑니다.
@@ -158,54 +158,9 @@ class ShareEntriesScreen extends HookConsumerWidget {
                   AppSpacing.xl,
                 ),
                 children: [
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          yearMonthLabel(month),
-                          style: AppTypography.labelMd.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Row(
-                          children: [
-                            for (final type in [
-                              EntryType.expense,
-                              EntryType.income,
-                            ])
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'report.total_${type.name}'.tr(),
-                                      style: AppTypography.labelSm.copyWith(
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                    Text(
-                                      signedWonLabel(
-                                        type,
-                                        type == EntryType.expense
-                                            ? totals.expense
-                                            : totals.income,
-                                      ),
-                                      style: AppTypography.amountMd.copyWith(
-                                        color: type == EntryType.expense
-                                            ? colors.expense
-                                            : colors.income,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  TotalsCard(
+                    label: yearMonthLabel(month),
+                    totals: totals,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   if (days.isEmpty)
