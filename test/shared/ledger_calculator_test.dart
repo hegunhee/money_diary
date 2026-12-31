@@ -137,6 +137,74 @@ void main() {
     });
   });
 
+  group('끝이 있는 반복', () {
+    LedgerEntry saving({int? count, DateTime? endDate}) => LedgerEntry(
+      id: 's',
+      type: EntryType.transfer,
+      amount: 100,
+      title: '적금',
+      occurredAt: DateTime(2026, 1, 10, 9),
+      assetId: 'bank',
+      toAssetId: 'saving',
+      isRecurring: true,
+      recurrenceCount: count,
+      recurrenceEndDate: endDate,
+    );
+    // 매달 앱을 열며 [months]달을 보낸 뒤의 거래. 저장했다 다시 읽은 값으로 이어 갑니다.
+    List<LedgerEntry> openedMonthly(
+      LedgerEntry first,
+      int months, {
+      Set<String> skipped = const {},
+    }) {
+      final byId = {first.id: first};
+      for (var month = 1; month <= months; month++) {
+        for (final entry in dueRecurringEntries(
+          byId.values.toList(),
+          DateTime(2026, 1 + month, 20),
+          skipped: skipped,
+        )) {
+          byId[entry.id] = LedgerEntry.fromJson(entry.toJson());
+        }
+      }
+      return [...byId.values];
+    }
+
+    test('12회 적금은 매달 나눠 열어도 12번째에서 끝나고 예정에도 나오지 않는다', () {
+      final entries = openedMonthly(saving(count: 12), 20);
+
+      expect(entries, hasLength(12));
+      expect(entries.last.occurredAt, DateTime(2026, 12, 10, 9));
+      expect(upcomingRecurringEntries(entries, DateTime(2027)), isEmpty);
+    });
+
+    test('한 회차를 건너뛰어도 끝나는 달은 밀리지 않는다', () {
+      final entries = openedMonthly(
+        saving(count: 4),
+        10,
+        skipped: {'s-r202602'},
+      );
+
+      expect(entries.map((entry) => entry.id), [
+        's',
+        's-r202603',
+        's-r202604',
+      ]);
+    });
+
+    test('종료일 당일의 회차까지 등록하고 끝난다', () {
+      final entries = openedMonthly(saving(endDate: DateTime(2026, 3, 10)), 10);
+
+      expect(entries.last.occurredAt, DateTime(2026, 3, 10, 9));
+    });
+
+    test('끝을 정하기 전에 저장한 반복은 계속 등록된다', () {
+      final saved = saving().toJson();
+      expect(saved.keys, isNot(contains('recurrenceCount')));
+
+      expect(openedMonthly(LedgerEntry.fromJson(saved), 20), hasLength(21));
+    });
+  });
+
   group('매주 반복', () {
     final lesson = LedgerEntry(
       id: 'lesson',

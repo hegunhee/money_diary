@@ -65,9 +65,16 @@
     "recurring_badge": "정기",
     "asset_move": "자산이동",
     "delete_confirm": "'{title}' {amount} 내역을 지울까요? 자산 잔액도 함께 되돌립니다.",
-    "delete_recurring_hint": "반복으로 다음 내역을 등록할 차례인 회차예요. 이 회차만 지우면 다음 회차부터 그대로 등록되고, 반복을 멈추면 더 등록하지 않아요.",
-    "delete_recurring_once": "이 회차만 삭제",
-    "delete_recurring_stop": "삭제하고 반복 멈추기",
+    "delete_recurring": {
+      "title": "반복 내역 삭제",
+      "onlyThis": "이 회차만 삭제",
+      "onlyThis_hint": "다른 회차와 반복은 그대로 둬요.",
+      "thisAndFollowing": "이 회차부터 이후 모두 삭제",
+      "thisAndFollowing_hint": "{}건을 지우고 반복을 끝내요. 지난 회차는 남아요.",
+      "wholeSeries": "전체 삭제",
+      "wholeSeries_hint": "지난 회차까지 {}건을 모두 지우고 반복을 끝내요.",
+      "single_hint": "등록된 회차가 이 내역 하나뿐이라, 지우면 반복도 끝나요."
+    },
     "transfer_count": "(이체 {}건)"
   },
   "home": {
@@ -143,12 +150,23 @@
       "weekly": "매주",
       "monthly": "매달"
     },
+    "recurrence_end": {
+      "label": "언제까지 반복할까요?",
+      "never": "계속",
+      "count": "횟수",
+      "date": "종료일",
+      "count_unit": "회 (이 내역 포함)",
+      "count_unit_at": "회 (이 내역이 {}번째)",
+      "until": "{}까지"
+    },
     "error": {
       "amount": "금액을 입력해 주세요.",
       "asset": "자산을 골라 주세요.",
       "to_asset": "받는 자산을 골라 주세요.",
       "same_asset": "보내는 자산과 받는 자산이 같아요.",
-      "save": "저장하지 못했어요. 다시 시도해 주세요."
+      "save": "저장하지 못했어요. 다시 시도해 주세요.",
+      "recurrence_count": "반복 횟수를 1회 이상으로 적어 주세요.",
+      "recurrence_end_date": "종료일은 내역 날짜와 같거나 뒤여야 해요."
     },
     "asset_empty": "설정 탭에서 자산을 먼저 더해 주세요.",
     "title_edit": "내역 수정",
@@ -166,6 +184,9 @@
     "transfer_need_asset": "이체하려면 받는 자산이 하나 더 필요해요. 통장이나 카드를 먼저 더해 주세요.",
     "recurring_next": "다음 등록일 {} · 자동으로 등록돼요",
     "recurring_handled": "다음 내역이 이미 등록됐어요",
+    "recurring_last": "더 등록할 회차가 없어요. 여기서 반복이 끝나요",
+    "recurring_until": "마지막 등록일 {}",
+    "recurring_stopped": "끝난 반복이에요. 더 등록되지 않아요",
     "copy": "복제해서 새로 입력"
   },
   "report": {

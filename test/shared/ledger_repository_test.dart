@@ -233,7 +233,7 @@ void main() {
     writes.clear();
 
     final entry = sample.entries.first;
-    await repository.deleteEntry(entry.id, const []);
+    await repository.deleteEntries([entry.id], const []);
     expect(writes.single.delete, {
       'ledger_entries': [entry.id],
     });
@@ -288,7 +288,7 @@ void main() {
     await repository.saveEntry(first.asRecurrenceHandled(), sample.assets);
     expect(await changed(), isEmpty);
 
-    await repository.deleteEntry(first.id, sample.assets);
+    await repository.deleteEntries([first.id], sample.assets);
     await repository.saveProject(
       sample.projects.single.withArchived(isArchived: true),
     );

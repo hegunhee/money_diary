@@ -115,6 +115,11 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 자세한 건 `LedgerController` 의 `_withDueRecurring` 과 `ledger_calculator.dart` 의
 `dueRecurringEntries` 참고.
 
+같은 시리즈의 회차는 id 로 묶습니다(`recurringSeriesId`). 반복이 끝나는 때(`recurrenceCount` ·
+`recurrenceEndDate`)는 시리즈의 모든 회차에 같은 값으로 적고, 둘 다 없으면 계속 이어집니다. 회차를
+지울 때의 범위는 `EntryDeleteChoice` 이고, 이 회차만 지우면 `skippedOccurrences` 에 남겨 다시 만들지
+않습니다. 지워서 끝낸 반복은 백업과 합칠 때도 되살아나지 않습니다(`ledger_merge.dart`).
+
 ### 다국어
 
 easy_localization. 번역은 `assets/translations/ko.json` · `en.json`, 기본·fallback 은 `ko`.

@@ -390,6 +390,31 @@ void _repairRecurrence(
         key.substring(prefix.length),
   ];
   final stoppedSeries = <String>{};
+  for (final (side, other) in [(mine, theirs), (theirs, mine)]) {
+    for (final MapEntry(key: series, value: lastDeleted) in _endedByDelete(
+      side,
+      skipped,
+    ).entries) {
+      // 다른 쪽에서 나중에 고쳐 되살린 회차면 끝낸 것으로 보지 않습니다.
+      if (rows.containsKey(lastDeleted)) {
+        continue;
+      }
+      stoppedSeries.add(series);
+      final key = LedgerBoxes.changeKey(LedgerBoxes.entries, lastDeleted);
+      final endedAt = _changedAt(side, key);
+      // 끝낸 줄 모르고 다른 쪽이 저절로 이어서 등록한 회차도 함께 지웁니다. 끝낸 뒤에
+      // 사용자가 직접 고친 회차는 남깁니다.
+      rows.removeWhere(
+        (id, _) =>
+            recurringSeriesId(id) == series &&
+            id.compareTo(lastDeleted) > 0 &&
+            !side[LedgerBoxes.entries]!.containsKey(id) &&
+            _changedAt(other, LedgerBoxes.changeKey(LedgerBoxes.entries, id)) <=
+                endedAt,
+      );
+    }
+  }
+  _shareRecurrenceEnd(merged);
   for (final MapEntry(key: id, :value) in rows.entries) {
     final my = mine[LedgerBoxes.entries]![id] as _Row?;
     final their = theirs[LedgerBoxes.entries]![id] as _Row?;
@@ -416,5 +441,63 @@ void _repairRecurrence(
         row['recurrenceHandled'] == false) {
       row['isRecurring'] = false;
     }
+  }
+}
+
+/// 회차를 지워 끝낸 반복을 시리즈 id → 지운 회차 가운데 마지막 id 로 냅니다.
+///
+/// 이 회차만 지운 것([skipped])은 세지 않습니다. 지운 회차보다 뒤에 남은 회차가 있거나 다음
+/// 거래를 만들 차례인 회차가 남아 있으면 끝낸 것이 아닙니다.
+Map<String, String> _endedByDelete(
+  Map<String, Map<String, Object?>> side,
+  Set<String> skipped,
+) {
+  final prefix = LedgerBoxes.changeKey(LedgerBoxes.entries, '');
+  final ended = <String, String>{};
+  for (final key in side[LedgerBoxes.changes]!.keys) {
+    if (!key.startsWith(prefix) || !_isDeleted(side, key)) {
+      continue;
+    }
+    final id = key.substring(prefix.length);
+    final series = recurringSeriesId(id);
+    if (!skipped.contains(id) && id.compareTo(ended[series] ?? '') > 0) {
+      ended[series] = id;
+    }
+  }
+  for (final entry in _entriesOf(side)) {
+    final series = recurringSeriesId(entry.id);
+    final last = ended[series];
+    if (last != null &&
+        (entry.id.compareTo(last) >= 0 ||
+            (entry.isRecurring && !entry.recurrenceHandled))) {
+      ended.remove(series);
+    }
+  }
+  return ended;
+}
+
+/// 시리즈마다 반복이 끝나는 때를 가장 나중에 고친 회차의 것으로 맞춥니다.
+///
+/// 한쪽에서 끝을 정하는 동안 다른 쪽이 예전 조건으로 다음 회차를 등록했어도, 정한 때에
+/// 끝나게 합니다.
+void _shareRecurrenceEnd(Map<String, Map<String, Object?>> merged) {
+  int changedAt(LedgerEntry entry) => _changedAt(
+    merged,
+    LedgerBoxes.changeKey(LedgerBoxes.entries, entry.id),
+  );
+  final latest = <String, LedgerEntry>{};
+  final recurring = _entriesOf(merged).where((entry) => entry.isRecurring);
+  for (final entry in recurring) {
+    final series = recurringSeriesId(entry.id);
+    final best = latest[series];
+    if (best == null || changedAt(entry) > changedAt(best)) {
+      latest[series] = entry;
+    }
+  }
+  final rows = merged[LedgerBoxes.entries]!;
+  for (final entry in recurring.toList()) {
+    rows[entry.id] = entry
+        .withRecurrenceEndOf(latest[recurringSeriesId(entry.id)]!)
+        .toJson();
   }
 }

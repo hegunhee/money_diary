@@ -22,17 +22,22 @@ LedgerEntry _spend(
   assetId: assetId,
 );
 
-LedgerEntry _rent(int month, {bool handled = true, bool isRecurring = true}) =>
-    LedgerEntry(
-      id: month == 1 ? 'rent' : 'rent-r20260$month',
-      type: EntryType.expense,
-      amount: 100,
-      title: '월세',
-      occurredAt: DateTime(2026, month, 10),
-      assetId: 'bank',
-      isRecurring: isRecurring,
-      recurrenceHandled: handled,
-    );
+LedgerEntry _rent(
+  int month, {
+  bool handled = true,
+  bool isRecurring = true,
+  int? count,
+}) => LedgerEntry(
+  id: month == 1 ? 'rent' : 'rent-r20260$month',
+  type: EntryType.expense,
+  amount: 100,
+  title: '월세',
+  occurredAt: DateTime(2026, month, 10),
+  assetId: 'bank',
+  isRecurring: isRecurring,
+  recurrenceHandled: handled,
+  recurrenceCount: count,
+);
 
 AssetAccount _bank({String id = 'bank', int opening = 1000}) => AssetAccount(
   id: id,
@@ -246,6 +251,55 @@ void main() {
         _side([_rent(1), _rent(2), _rent(3, handled: false)]),
       );
       expect(_entries(merged)['rent-r202603']!.isRecurring, isFalse);
+    });
+
+    test('한쪽에서 전체를 지운 반복은 다른 쪽이 이어 등록한 회차까지 지워진다', () {
+      final merged = mergeLedgers(
+        _side([], deleted: {'rent': 10, 'rent-r202602': 10}),
+        _side([_rent(1), _rent(2), _rent(3, handled: false)]),
+      );
+      expect(_entries(merged), isEmpty);
+      expect(_asset(merged, 'bank').balance, 1000);
+    });
+
+    test('한쪽에서 끝낸 뒤 다른 쪽에서 고친 회차는 남기되 더 이어지지 않는다', () {
+      final merged = mergeLedgers(
+        _side([_rent(1)], deleted: {'rent-r202602': 10}),
+        _side(
+          [_rent(1), _rent(2), _rent(3, handled: false)],
+          changed: {'rent-r202603': 20},
+        ),
+      );
+      expect(_entries(merged).keys, ['rent', 'rent-r202603']);
+      expect(_entries(merged)['rent-r202603']!.isRecurring, isFalse);
+    });
+
+    test('지난 회차를 지운 적이 있어도 이어지는 반복의 새 회차는 지우지 않는다', () {
+      final merged = mergeLedgers(
+        _side(
+          [_rent(1), _rent(3, handled: false)],
+          deleted: {
+            'rent-r202602': 10,
+          },
+        ),
+        _side([_rent(1), _rent(2), _rent(3), _rent(4, handled: false)]),
+      );
+      expect(_entries(merged).keys, ['rent', 'rent-r202603', 'rent-r202604']);
+      expect(_entries(merged)['rent-r202604']!.isRecurring, isTrue);
+    });
+
+    test('한쪽에서 정한 횟수는 다른 쪽이 이어 등록한 회차에도 적용된다', () {
+      final merged = mergeLedgers(
+        _side(
+          [_rent(1, count: 3), _rent(2, handled: false, count: 3)],
+          changed: {'rent': 10, 'rent-r202602': 10},
+        ),
+        _side([_rent(1), _rent(2), _rent(3, handled: false)]),
+      );
+      expect(
+        dueRecurringEntries(_entries(merged).values, DateTime(2026, 9)),
+        isEmpty,
+      );
     });
   });
 }
