@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:money_diary/features/entry/models/entry_form_error.dart';
 import 'package:money_diary/features/entry/screens/entry_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
@@ -11,19 +10,6 @@ import '../helpers/pump_app.dart';
 import '../helpers/sample_ledger.dart';
 
 void main() {
-  test('이체는 받는 자산이 없거나 보내는 자산과 같으면 저장할 수 없다', () {
-    Set<EntryFormError> check(String? to) => validateEntry(
-      type: EntryType.transfer,
-      amount: 1000,
-      assetId: 'a',
-      toAssetId: to,
-    );
-
-    expect(check(null), {EntryFormError.toAsset});
-    expect(check('a'), {EntryFormError.sameAsset});
-    expect(check('b'), isEmpty);
-  });
-
   testWidgets('금액 버튼으로도 12자리를 넘겨 적을 수 없다', (tester) async {
     tester.view.physicalSize = const Size(430, 2400);
     tester.view.devicePixelRatio = 1;

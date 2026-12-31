@@ -53,7 +53,7 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 - `controllers/` — `ledgerProvider`(`LedgerController`, 가계부 읽기와 모든 쓰기),
   `selectedMonthProvider` · `todayProvider`(`today_controller.dart`).
 - `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 검색은 `entry_search.dart`, 폰과 백업 합치기는
-  `ledger_merge.dart`, 거래 입력에서 고를 수 있는 것과 저장할 거래 만들기는 `entry_form.dart`, 표기는
+  `ledger_merge.dart`, 거래 입력에서 고를 수 있는 것과 입력 검사, 저장할 거래 만들기는 `entry_form.dart`, 표기는
   `ledger_labels.dart` · `won_format.dart`, 금액 입력은 `won_input.dart`, Hive·서버 값의 모양 맞추기는 `plain_value.dart`.
 - `widgets/` — 공용 UI. `App` 접두사가 붙은 것이 기반 위젯(`AppFillButton` · `AppTapRow` ·
   `AppPressScale` · `AppErrorView` · `showAppSheet` …)이고, 나머지는 여러 화면이 쓰는 가계부 위젯

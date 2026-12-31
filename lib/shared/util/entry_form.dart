@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart' show DateUtils;
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/entry_form_error.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/project.dart';
+import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/new_id.dart';
 
 /// 거래에서 고를 수 있는 자산. 지운 자산은 빼되, 이미 고른 [selected]는 지웠어도 남깁니다.
@@ -49,6 +51,61 @@ int recurringDayFor(DateTime occurredAt, {LedgerEntry? editing}) =>
     editing != null && DateUtils.isSameDay(editing.occurredAt, occurredAt)
     ? editing.recurringDay ?? occurredAt.day
     : occurredAt.day;
+
+/// 지금 고른 반복에서 다음 거래를 만들 차례인 회차. 멈춘 반복이면 null입니다.
+///
+/// 다음·마지막 등록일을 미리 셈하는 데만 쓰고 저장하지 않습니다. 고치는 거래([editing])가 다음
+/// 거래를 이미 만들었으면, 시리즈에서 차례인 회차에 지금 고른 끝나는 때를 적어 돌려줍니다.
+LedgerEntry? recurrencePreview(
+  LedgerBook book, {
+  required DateTime occurredAt,
+  required RecurrenceInterval interval,
+  int? recurrenceCount,
+  DateTime? recurrenceEndDate,
+  LedgerEntry? editing,
+}) {
+  final preview = LedgerEntry(
+    id: editing?.id ?? '',
+    type: EntryType.expense,
+    amount: 0,
+    title: '',
+    occurredAt: occurredAt,
+    assetId: '',
+    isRecurring: true,
+    recurringDay: recurringDayFor(occurredAt, editing: editing),
+    recurrenceInterval: interval,
+    recurrenceCount: recurrenceCount,
+    recurrenceEndDate: recurrenceEndDate,
+  );
+  return editing != null && editing.recurrenceHandled
+      ? pendingOccurrence(book.entries, editing)?.withRecurrenceEndOf(preview)
+      : preview;
+}
+
+/// 입력값에서 저장을 막는 사유를 모두 찾습니다. 비어 있으면 저장할 수 있습니다.
+Set<EntryFormError> validateEntry({
+  required EntryType type,
+  required int amount,
+  required String? assetId,
+  required String? toAssetId,
+  DateTime? occurredAt,
+  int? recurrenceCount,
+  DateTime? recurrenceEndDate,
+}) => {
+  if (amount <= 0) EntryFormError.amount,
+  if (assetId == null) EntryFormError.asset,
+  if (type == EntryType.transfer && toAssetId == null) EntryFormError.toAsset,
+  if (type == EntryType.transfer && assetId != null && assetId == toAssetId)
+    EntryFormError.sameAsset,
+  if (recurrenceCount != null && recurrenceCount < 1)
+    EntryFormError.recurrenceCount,
+  if (occurredAt != null &&
+      recurrenceEndDate != null &&
+      recurrenceEndDate.isBefore(
+        DateTime(occurredAt.year, occurredAt.month, occurredAt.day),
+      ))
+    EntryFormError.recurrenceEndDate,
+};
 
 /// 입력한 값으로 저장할 거래를 만듭니다. [editing]이 있으면 그 거래를 고친 것입니다.
 ///
