@@ -24,7 +24,7 @@ class FakeLedgerRepository implements LedgerRepository {
 
   LedgerBook book;
 
-  /// [saveEntry]로 저장된 거래
+  /// [saveEntries]로 저장된 거래
   final List<LedgerEntry> saved = [];
 
   @override
@@ -35,11 +35,6 @@ class FakeLedgerRepository implements LedgerRepository {
 
   @override
   Future<void> seed(LedgerBook book) async => this.book = book;
-
-  @override
-  Future<void> saveEntry(LedgerEntry entry, List<AssetAccount> assets) async {
-    saved.add(entry);
-  }
 
   @override
   Future<void> saveEntries(

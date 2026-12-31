@@ -10,7 +10,6 @@ class AppPressScale extends HookWidget {
     required this.onTap,
     required this.child,
     this.onLongPress,
-    this.behavior,
     super.key,
   });
 
@@ -23,9 +22,6 @@ class AppPressScale extends HookWidget {
   /// 눌리는 대상
   final Widget child;
 
-  /// 탭을 받는 범위. 빈 영역까지 받으려면 [HitTestBehavior.opaque]를 줍니다.
-  final HitTestBehavior? behavior;
-
   static const _pressedScale = 0.97;
   static const _duration = Duration(milliseconds: 100);
 
@@ -34,7 +30,6 @@ class AppPressScale extends HookWidget {
     final pressed = useState(false);
     final enabled = onTap != null && !MediaQuery.disableAnimationsOf(context);
     return GestureDetector(
-      behavior: behavior,
       onTap: onTap,
       onLongPress: onLongPress,
       onTapDown: enabled ? (_) => pressed.value = true : null,

@@ -46,15 +46,9 @@ class BackupRepository {
   /// 서버의 백업을 모두 지웁니다.
   Future<void> deleteAll(String uid) => _user(uid).remove();
 
-  /// 서버에 백업이 있으면 마지막으로 백업한 때를, 없으면 null 을 돌려줍니다.
-  ///
-  /// 새 폰에서 불러올지 물을 때 씁니다. 백업 전체를 받지 않으려고 요약 칸만 읽습니다.
-  Future<DateTime?> lastBackupAt(String uid) async {
-    final updatedAt = (await _user(uid).child('meta/updatedAt').get()).value;
-    return updatedAt is int
-        ? DateTime.fromMillisecondsSinceEpoch(updatedAt)
-        : null;
-  }
+  /// 서버에 백업이 있는지 봅니다. 백업 전체를 받지 않으려고 요약 칸만 읽습니다.
+  Future<bool> hasBackup(String uid) async =>
+      (await _user(uid).child('meta/updatedAt').get()).value is int;
 
   /// 서버의 백업을 상자 이름 → (키 → 값) 으로 받습니다.
   Future<Map<String, Map<String, Object?>>> download(String uid) async {

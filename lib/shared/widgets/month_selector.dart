@@ -9,10 +9,7 @@ import 'package:money_diary/shared/util/ledger_labels.dart';
 
 /// 홈·분석이 함께 보는 달을 앞뒤로 옮기는 선택기
 class MonthSelector extends ConsumerWidget {
-  const MonthSelector({this.style, super.key});
-
-  /// 달 글자 스타일. null이면 `headlineSm`
-  final TextStyle? style;
+  const MonthSelector({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +28,7 @@ class MonthSelector extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Text(
             yearMonthLabel(month),
-            style: (style ?? AppTypography.headlineSm).copyWith(
+            style: AppTypography.headlineSm.copyWith(
               color: colors.textPrimary,
             ),
           ),

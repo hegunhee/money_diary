@@ -42,8 +42,6 @@ class ProjectsScreen extends ConsumerWidget {
       final confirmed = await confirmDelete(
         context,
         message: 'project.delete_confirm'.tr(args: [project.name]),
-        confirmLabel: 'common.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (!confirmed) {
         return;
@@ -55,7 +53,6 @@ class ProjectsScreen extends ConsumerWidget {
           await showNotice(
             context,
             message: 'common.delete_failed'.tr(),
-            closeLabel: 'common.close'.tr(),
           );
         }
       }

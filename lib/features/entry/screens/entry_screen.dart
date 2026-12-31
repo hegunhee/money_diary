@@ -168,8 +168,6 @@ class EntryScreen extends HookConsumerWidget {
       final confirmed = await confirmDelete(
         context,
         message: 'entry.category_delete_confirm'.tr(args: [item.label]),
-        confirmLabel: 'common.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (confirmed) {
         await ref.read(ledgerProvider.notifier).deleteCategory(item.id);

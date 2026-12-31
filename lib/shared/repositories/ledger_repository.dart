@@ -136,11 +136,7 @@ class LedgerRepository {
     );
   }
 
-  /// 거래 한 건과, 그 거래로 잔액이 바뀐 자산을 함께 저장합니다.
-  Future<void> saveEntry(LedgerEntry entry, List<AssetAccount> assets) =>
-      saveEntries([entry], assets);
-
-  /// 거래 여러 건과, 그 거래들로 잔액이 바뀐 자산을 함께 저장합니다.
+  /// 거래들과, 그 거래들로 잔액이 바뀐 자산을 함께 저장합니다.
   ///
   /// 반복으로 앱이 스스로 만든 거래면 [isAutomatic]을 켭니다. 고친 때를 남기지 않아, 합칠 때
   /// 사용자가 고치거나 지운 쪽을 이기지 않습니다.

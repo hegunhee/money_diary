@@ -66,7 +66,7 @@ class AccountController extends AsyncNotifier<Account> {
     }
     try {
       final uid = account.uid!;
-      final hasBackup = await _backups.lastBackupAt(uid) != null;
+      final hasBackup = await _backups.hasBackup(uid);
       if (hasBackup && !await _mergeBackup(uid, askPreferServer)) {
         await signOut();
         return ConnectResult.canceled;

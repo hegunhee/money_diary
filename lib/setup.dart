@@ -13,31 +13,15 @@ import 'package:money_diary/firebase_options.dart';
 /// `google-services.json` · `GoogleService-Info.plist`)은 `flutterfire configure` 로 만들고
 /// 커밋해 둡니다. 이 값들은 비밀이 아니라 프로젝트를 가리키는 식별자이고, 데이터는 보안
 /// 규칙이 지킵니다. Analytics 는 패키지를 넣는 것만으로 화면·세션을 모읍니다.
-/// [enableFirebase]가 false면 Firebase를 초기화하지 않습니다.
 class AppSetup {
-  /// Firebase 활성화 여부
-  static const enableFirebase = true;
-
   /// Firebase 초기화가 실제로 끝났는지 여부
   ///
   /// 초기화에 실패한 상태에서 Crashlytics를 부르면 2차 예외가 나므로, 기록
   /// 계열 호출 앞에서 이 값을 확인합니다.
   static var isFirebaseReady = false;
 
-  /// 앱 초기화
-  static Future<void> initialize() async {
-    await _initializeFirebase();
-  }
-
   /// Firebase 초기화
-  static Future<void> _initializeFirebase() async {
-    if (!enableFirebase) {
-      if (kDebugMode) {
-        print('Firebase가 비활성화되어 있습니다(enableFirebase = false)');
-      }
-      return;
-    }
-
+  static Future<void> initialize() async {
     try {
       try {
         await Firebase.initializeApp(
