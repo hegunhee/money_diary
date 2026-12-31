@@ -7,7 +7,7 @@ final backupRepositoryProvider = Provider<BackupRepository>(
   (ref) => BackupRepository(),
 );
 
-/// 구글로 로그인한 사용자의 가계부를 Realtime DB 에 백업합니다. Firebase 를 아는 유일한 곳입니다.
+/// 구글로 로그인한 사용자의 가계부를 Realtime DB 에 백업합니다. Realtime DB 를 아는 유일한 곳입니다.
 ///
 /// 사용자마다 `users/{uid}` 아래에 이 폰의 상자를 그대로 옮겨 둡니다
 /// (`data/{상자}/{키}`). 보안 규칙이 자기 uid 경로만 읽고 쓰게 막습니다.

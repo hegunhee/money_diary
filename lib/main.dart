@@ -7,9 +7,9 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:money_diary/core/themes/app_theme.dart';
+import 'package:money_diary/features/account/controllers/account_controller.dart';
 import 'package:money_diary/features/account/screens/account_gate.dart';
 import 'package:money_diary/setup.dart';
-import 'package:money_diary/shared/controllers/account_controller.dart';
 import 'package:money_diary/shared/repositories/ledger_repository.dart';
 
 /// 테스트 실행 여부 (flutter test 환경에서 true)
