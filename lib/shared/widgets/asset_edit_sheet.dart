@@ -41,24 +41,21 @@ class AssetEditSheet extends HookConsumerWidget {
     final error = useState<String?>(null);
     final busy = useState(false);
 
-    Future<void> run(Future<String?> Function() action) async {
+    Future<void> run(Future<void> Function() action) async {
       if (busy.value) {
         return;
       }
       busy.value = true;
-      String? failure;
       try {
-        failure = await action();
+        await action();
+        if (context.mounted) {
+          Navigator.of(context).pop();
+        }
       } on Object {
-        failure = 'assets.save_failed'.tr();
-      }
-      if (!context.mounted) {
-        return;
-      }
-      busy.value = false;
-      error.value = failure;
-      if (failure == null) {
-        Navigator.of(context).pop();
+        if (context.mounted) {
+          busy.value = false;
+          error.value = 'assets.save_failed'.tr();
+        }
       }
     }
 
@@ -87,8 +84,8 @@ class AssetEditSheet extends HookConsumerWidget {
         }
         base = restore ? hidden : null;
       }
-      await run(() async {
-        await ref
+      await run(
+        () => ref
             .read(ledgerProvider.notifier)
             .saveAsset(
               AssetAccount(
@@ -99,9 +96,8 @@ class AssetEditSheet extends HookConsumerWidget {
                 balance: parseSignedWon(balance.text),
                 monthlyBudget: base?.monthlyBudget ?? 0,
               ),
-            );
-        return null;
-      });
+            ),
+      );
     }
 
     Future<void> addCategory() async {
@@ -119,16 +115,13 @@ class AssetEditSheet extends HookConsumerWidget {
       final confirmed = await confirmDelete(
         context,
         message: 'assets.asset_delete_confirm'.tr(args: [editing!.name]),
-        confirmLabel: 'common.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (!confirmed) {
         return;
       }
-      await run(() async {
-        await ref.read(ledgerProvider.notifier).deleteAsset(editing.id);
-        return null;
-      });
+      await run(
+        () => ref.read(ledgerProvider.notifier).deleteAsset(editing.id),
+      );
     }
 
     return Column(

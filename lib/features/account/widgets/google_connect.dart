@@ -22,7 +22,6 @@ Future<void> connectGoogle(BuildContext context, WidgetRef ref) async {
     await showNotice(
       context,
       message: message,
-      closeLabel: 'common.close'.tr(),
     );
   }
 }

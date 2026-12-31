@@ -47,7 +47,6 @@ class SettingsScreen extends HookConsumerWidget {
         context,
         message: 'account.sign_out_confirm'.tr(),
         confirmLabel: 'account.sign_out'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (confirmed) {
         await ref.read(accountProvider.notifier).signOut();
@@ -59,7 +58,6 @@ class SettingsScreen extends HookConsumerWidget {
         context,
         message: 'account.delete_confirm'.tr(),
         confirmLabel: 'account.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (!confirmed) {
         return;
@@ -71,7 +69,6 @@ class SettingsScreen extends HookConsumerWidget {
           await showNotice(
             context,
             message: 'account.delete_failed'.tr(),
-            closeLabel: 'common.close'.tr(),
           );
         }
       }

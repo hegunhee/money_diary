@@ -82,7 +82,7 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   Future<void> addEntry(LedgerEntry entry) => _serialized(() async {
     final book = await future;
     final assets = applyEntry(book.assets, entry);
-    await ref.read(ledgerRepositoryProvider).saveEntry(entry, assets);
+    await ref.read(ledgerRepositoryProvider).saveEntries([entry], assets);
     // 지난 날짜로 적은 반복 거래는 밀린 달을 바로 이어서 등록합니다.
     state = AsyncData(
       await _withDueRecurring(

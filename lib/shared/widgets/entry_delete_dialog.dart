@@ -41,7 +41,6 @@ Future<bool> confirmDeleteEntry(
       await showNotice(
         context,
         message: 'common.delete_failed'.tr(),
-        closeLabel: 'common.close'.tr(),
       );
     }
     return false;
@@ -77,8 +76,6 @@ Future<EntryDeleteChoice?> askDeleteEntry(
     message: entry.isRecurring
         ? '$message\n\n${'ledger.delete_recurring.single_hint'.tr()}'
         : message,
-    confirmLabel: 'common.delete'.tr(),
-    cancelLabel: 'common.cancel'.tr(),
   );
   return confirmed ? EntryDeleteChoice.onlyThis : null;
 }

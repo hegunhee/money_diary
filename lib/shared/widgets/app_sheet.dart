@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_layout.dart';
@@ -66,7 +67,6 @@ InputDecoration appInputDecoration(
 Future<void> showNotice(
   BuildContext context, {
   required String message,
-  required String closeLabel,
 }) => showDialog<void>(
   context: context,
   builder: (context) => AlertDialog(
@@ -74,18 +74,18 @@ Future<void> showNotice(
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: Text(closeLabel),
+        child: Text('common.close'.tr()),
       ),
     ],
   ),
 );
 
-/// 되돌릴 수 없는 삭제 전에 한 번 더 묻습니다. 지우기로 하면 true입니다.
+/// 되돌릴 수 없는 삭제 전에 한 번 더 묻습니다. 지우기로 하면 true입니다. 삭제가 아닌 동작이면
+/// [confirmLabel]로 버튼 이름을 바꿉니다.
 Future<bool> confirmDelete(
   BuildContext context, {
   required String message,
-  required String confirmLabel,
-  required String cancelLabel,
+  String? confirmLabel,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -94,12 +94,12 @@ Future<bool> confirmDelete(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
+          child: Text('common.cancel'.tr()),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
-            confirmLabel,
+            confirmLabel ?? 'common.delete'.tr(),
             style: TextStyle(color: context.colors.error),
           ),
         ),

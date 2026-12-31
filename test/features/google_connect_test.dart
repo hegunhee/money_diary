@@ -51,10 +51,10 @@ class _Backups implements BackupRepository {
   Future<void> deleteAll(String uid) async {}
 
   @override
-  Future<DateTime?> lastBackupAt(String uid) async {
+  Future<bool> hasBackup(String uid) async {
     // 서버 응답을 기다리는 사이 시작 화면이 가계부로 바뀌는 실제 순서를 따릅니다.
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    return DateTime(2026, 3, 17);
+    return true;
   }
 
   @override

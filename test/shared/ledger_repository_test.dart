@@ -65,7 +65,7 @@ void main() {
       projectId: 'japan-trip',
       memo: '친구들과 점심 식사',
     );
-    await repository.saveEntry(added, applyEntry(sample.assets, added));
+    await repository.saveEntries([added], applyEntry(sample.assets, added));
     await Hive.close();
     Hive.init(directory.path);
 
@@ -164,8 +164,8 @@ void main() {
       occurredAt: DateTime(2026, 3, 18, 12),
       assetId: 'cash',
     );
-    await repository.saveEntry(
-      lunch,
+    await repository.saveEntries(
+      [lunch],
       applyEntry([hidden], lunch),
     );
     await Hive.close();
@@ -208,8 +208,8 @@ void main() {
       assetId: 'cash',
     );
     await expectLater(
-      _InterruptedRepository().saveEntry(
-        lunch,
+      _InterruptedRepository().saveEntries(
+        [lunch],
         applyEntry(sample.assets, lunch),
       ),
       throwsStateError,
@@ -285,7 +285,7 @@ void main() {
       sample.assets,
       isAutomatic: true,
     );
-    await repository.saveEntry(first.asRecurrenceHandled(), sample.assets);
+    await repository.saveEntries([first.asRecurrenceHandled()], sample.assets);
     expect(await changed(), isEmpty);
 
     await repository.deleteEntries([first.id], sample.assets);

@@ -49,8 +49,6 @@ class AssetsScreen extends HookConsumerWidget {
       final confirmed = await confirmDelete(
         context,
         message: 'assets.asset_delete_confirm'.tr(args: [asset.name]),
-        confirmLabel: 'common.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (!confirmed) {
         return;
@@ -62,7 +60,6 @@ class AssetsScreen extends HookConsumerWidget {
           await showNotice(
             context,
             message: 'common.delete_failed'.tr(),
-            closeLabel: 'common.close'.tr(),
           );
         }
       }
@@ -85,8 +82,6 @@ class AssetsScreen extends HookConsumerWidget {
         message: 'assets.asset_category_delete_confirm'.tr(
           args: [category.label],
         ),
-        confirmLabel: 'common.delete'.tr(),
-        cancelLabel: 'common.cancel'.tr(),
       );
       if (!confirmed) {
         return;
@@ -109,7 +104,6 @@ class AssetsScreen extends HookConsumerWidget {
         await showNotice(
           context,
           message: message,
-          closeLabel: 'common.close'.tr(),
         );
       }
     }
@@ -136,7 +130,6 @@ class AssetsScreen extends HookConsumerWidget {
           await showNotice(
             context,
             message: 'assets.save_failed'.tr(),
-            closeLabel: 'common.close'.tr(),
           );
         }
       }
