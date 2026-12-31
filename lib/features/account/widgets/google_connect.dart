@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:money_diary/shared/controllers/account_controller.dart';
-import 'package:money_diary/shared/models/connect_result.dart';
+import 'package:money_diary/features/account/controllers/account_controller.dart';
+import 'package:money_diary/features/account/models/connect_result.dart';
 import 'package:money_diary/shared/widgets/app_sheet.dart';
 
 /// 구글 연결을 시작하고, 충돌이 있으면 묻고 실패하면 알립니다. 시작 화면과 설정이 함께 씁니다.

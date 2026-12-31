@@ -3,11 +3,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/features/assets/screens/assets_screen.dart';
 import 'package:money_diary/features/home/screens/home_screen.dart';
+import 'package:money_diary/features/main/controllers/main_tab_controller.dart';
+import 'package:money_diary/features/main/widgets/main_bottom_navigation.dart';
 import 'package:money_diary/features/report/screens/report_screen.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
-import 'package:money_diary/shared/controllers/main_tab_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
-import 'package:money_diary/shared/widgets/app_bottom_navigation.dart';
 
 /// 하단 탭으로 화면을 오가는 앱의 뼈대
 class MainScreen extends HookConsumerWidget {
@@ -49,7 +49,7 @@ class MainScreen extends HookConsumerWidget {
             ],
           ),
         ),
-        bottomNavigationBar: const AppBottomNavigation(),
+        bottomNavigationBar: const MainBottomNavigation(),
       ),
     );
   }

@@ -5,8 +5,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
+import 'package:money_diary/features/account/controllers/account_controller.dart';
 import 'package:money_diary/features/account/widgets/google_connect.dart';
-import 'package:money_diary/shared/controllers/account_controller.dart';
 import 'package:money_diary/shared/widgets/app_content_width.dart';
 import 'package:money_diary/shared/widgets/app_fill_button.dart';
 

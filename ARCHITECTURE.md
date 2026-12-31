@@ -48,10 +48,10 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 - `models/` — 저장되는 모델. 가계부 전체 `LedgerBook`, 거래 `LedgerEntry`(`EntryType` ·
   `RecurrenceInterval`), 자산 `AssetAccount`, 카테고리 `LedgerCategory` · `AssetCategory`,
   프로젝트 `Project`. 모두 `toJson` / `fromJson` 으로 직렬화합니다.
-- `repositories/ledger_repository.dart` — `LedgerRepository`. Hive 를 아는 유일한 곳. 상자 이름은
+- `repositories/ledger_repository.dart` — `LedgerRepository`. 가계부 상자를 읽고 쓰는 유일한 곳. 상자 이름은
   `models/ledger_boxes.dart` 에 있습니다.
 - `controllers/` — `ledgerProvider`(`LedgerController`, 가계부 읽기와 모든 쓰기),
-  `selectedMonthProvider` · `todayProvider`(`today_controller.dart`), `mainTabProvider`.
+  `selectedMonthProvider` · `todayProvider`(`today_controller.dart`).
 - `util/` — 순수 함수. 합계·묶음·잔액 반영·반복 거래 회차는 `ledger_calculator.dart`, 검색은 `entry_search.dart`, 폰과 백업 합치기는
   `ledger_merge.dart`, 거래 입력에서 고를 수 있는 것과 저장할 거래 만들기는 `entry_form.dart`, 표기는
   `ledger_labels.dart` · `won_format.dart`, 금액 입력은 `won_input.dart`.
@@ -61,17 +61,17 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
 
 ### `lib/features/`
 
-화면 단위. 각 폴더는 필요한 만큼만 `models/ · controllers/ · screens/ · widgets/` 를 둡니다.
+화면 단위. 각 폴더는 필요한 만큼만 `models/ · repositories/ · controllers/ · screens/ · widgets/` 를 둡니다.
 
 | 폴더 | 하는 일 | 시작 파일 |
 |---|---|---|
-| `main` | 하단 탭 뼈대(홈 · 자산 · 분석), 뒤로 가기, 앱 복귀 처리 | `main_screen.dart` |
+| `main` | 하단 탭 뼈대(홈 · 자산 · 분석)와 고른 탭(`mainTabProvider`), 뒤로 가기, 앱 복귀 처리 | `main_screen.dart` |
 | `home` | 고른 달의 현황, 남은 정기 거래, 프로젝트 카드, 그 달의 거래 | `home_screen.dart` |
 | `entry` | 거래 입력·고치기(지출 · 수입 · 이체) | `entry_screen.dart` |
 | `report` | 월간 분석(카테고리 · 자산 · 프로젝트별 몫)과 몫별 거래 | `report_screen.dart` · `share_entries_screen.dart` |
 | `assets` | 한 달 예산과 자산 목록 관리 | `assets_screen.dart` |
 | `projects` | 프로젝트 더하기·고치기·보관 | `projects_screen.dart` |
-| `account` | 첫 실행의 시작 화면(구글 · 게스트), 설정의 계정 카드, 구글 연결과 백업 복원 | `account_gate.dart` · `settings_screen.dart` |
+| `account` | 첫 실행의 시작 화면(구글 · 게스트), 설정의 계정 카드, 구글 연결과 백업(`AccountController` · `BackupRepository`) | `account_gate.dart` · `settings_screen.dart` |
 | `search` | 모든 달의 거래를 이름·메모·카테고리·자산·금액으로 찾기 (홈의 검색 버튼) | `search_screen.dart` |
 
 ### `test/`
@@ -88,8 +88,9 @@ Screen ──watch──▶ ledgerProvider(LedgerController) ──▶ LedgerRep
   `main` 이 탭에 넣기 위해). 여러 feature 가 같은 위젯·모델을 쓰게 되면 `shared/` 로 옮깁니다.
 - **화면과 위젯은 저장소를 직접 부르지 않습니다.** 저장 순서와 Analytics 기록은 컨트롤러에, 계산과 규칙은
   `shared/util/` 의 순수 함수에 둡니다. 화면은 입력을 넘기고 묻고 결과를 보여 주기만 합니다.
-- **Hive 는 `LedgerRepository` 안에만 있습니다.** 컨트롤러와 화면은 모델만 다룹니다. 그래서
-  테스트는 저장소 하나만 바꿔 끼우면 됩니다.
+- **Hive 는 저장소 안에만 있습니다.** 가계부는 `LedgerRepository`, 게스트를 골랐는지는
+  `AccountRepository` 가 다룹니다. 컨트롤러와 화면은 모델만 다루므로 테스트는 저장소만 바꿔
+  끼우면 됩니다.
 - **가계부 쓰기는 `LedgerController` 메서드로만.** 거래를 더하고·고치고·지울 때 자산 잔액을 같은
   자리에서 함께 고쳐 저장합니다(`applyEntry` · `revertEntry`). 화면이 잔액을 직접 고치지 않습니다.
 - **계산은 화면에 없습니다.** 합계·비율·묶음은 `lib/shared/util/` 의 순수 함수가 하고 화면은

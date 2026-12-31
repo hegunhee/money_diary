@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:money_diary/shared/models/account.dart';
+import 'package:money_diary/features/account/models/account.dart';
 
 /// 계정 저장소 Provider
 final accountRepositoryProvider = Provider<AccountRepository>(

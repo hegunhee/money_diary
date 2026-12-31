@@ -7,11 +7,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
-import 'package:money_diary/shared/controllers/main_tab_controller.dart';
+import 'package:money_diary/features/main/controllers/main_tab_controller.dart';
 
 /// 하단 탭 바 (홈 · 자산 · 분석)
-class AppBottomNavigation extends ConsumerWidget {
-  const AppBottomNavigation({super.key});
+class MainBottomNavigation extends ConsumerWidget {
+  const MainBottomNavigation({super.key});
 
   static const _height = 64.0;
 
