@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:money_diary/core/themes/app_colors.dart';
 
 /// 몫을 구분하는 차트 색. 큰 몫부터 차례로 씁니다.
-List<Color> shareColors(AppColors colors) => [
+List<Color> _shareColors(AppColors colors) => [
   colors.primary,
   colors.income,
   colors.expense,
@@ -15,7 +15,7 @@ List<Color> shareColors(AppColors colors) => [
 
 /// 몫의 순서에 맞는 차트 색
 Color shareColorAt(AppColors colors, int index) {
-  final palette = shareColors(colors);
+  final palette = _shareColors(colors);
   return palette[index % palette.length];
 }
 

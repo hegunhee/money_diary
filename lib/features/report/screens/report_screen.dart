@@ -16,7 +16,6 @@ import 'package:money_diary/features/report/widgets/share_row.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
-import 'package:money_diary/shared/models/project.dart';
 import 'package:money_diary/shared/util/ledger_calculator.dart';
 import 'package:money_diary/shared/util/ledger_labels.dart';
 import 'package:money_diary/shared/widgets/app_badge.dart';
@@ -66,11 +65,7 @@ class ReportScreen extends HookConsumerWidget {
           );
           final categories = categoryShares(entries);
           final assets = assetShares(entries, book.assets);
-          int spentOn(Project project) => projectSpent(entries, project.id);
-          final projects = [
-            for (final project in book.projects)
-              if (spentOn(project) > 0) project,
-          ];
+          final projects = projectExpenses(entries, book.projects);
           void openCategory(int index) => openShare(
             [for (final share in categories) share.category.label],
             [
@@ -83,19 +78,15 @@ class ReportScreen extends HookConsumerWidget {
             [for (final share in assets) share.asset.name],
             [
               for (final share in assets)
-                (entry) =>
-                    entry.type == EntryType.expense &&
-                    entry.assetId == share.asset.id,
+                (entry) => isInAssetShare(entry, share.asset.id),
             ],
             index,
           );
           void openProject(int index) => openShare(
-            [for (final project in projects) project.name],
+            [for (final project in projects.keys) project.name],
             [
-              for (final project in projects)
-                (entry) =>
-                    entry.type == EntryType.expense &&
-                    entry.projectId == project.id,
+              for (final project in projects.keys)
+                (entry) => isInProjectShare(entry, project.id),
             ],
             index,
           );
@@ -280,14 +271,18 @@ class ReportScreen extends HookConsumerWidget {
                                   ),
                                 ),
                               ),
-                            for (final (index, project) in projects.indexed)
+                            for (final (
+                                  index,
+                                  MapEntry(key: project, value: spent),
+                                )
+                                in projects.entries.indexed)
                               ShareRow(
                                 icon: Icons.flight_takeoff,
                                 name: project.name,
                                 caption: 'report.project_caption'.tr(
                                   args: [
                                     percentLabel(
-                                      spentOn(project) / totals.expense,
+                                      spent / totals.expense,
                                     ),
                                     percentLabel(
                                       budgetUsage(
@@ -297,8 +292,8 @@ class ReportScreen extends HookConsumerWidget {
                                     ),
                                   ],
                                 ),
-                                amount: spentOn(project),
-                                ratio: spentOn(project) / totals.expense,
+                                amount: spent,
+                                ratio: spent / totals.expense,
                                 color: shareColorAt(colors, index),
                                 onTap: () => openProject(index),
                               ),

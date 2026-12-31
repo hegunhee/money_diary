@@ -83,6 +83,14 @@ bool isInCategoryShare(LedgerEntry entry, LedgerCategory category) =>
     entry.type == EntryType.expense &&
     (entry.category ?? LedgerCategory.etc) == category;
 
+/// [assetId] 자산으로 결제한 지출인지 가립니다. 이체로 빠져나간 돈은 지출이 아닙니다.
+bool isInAssetShare(LedgerEntry entry, String assetId) =>
+    entry.type == EntryType.expense && entry.assetId == assetId;
+
+/// [projectId] 프로젝트에 묶인 지출인지 가립니다.
+bool isInProjectShare(LedgerEntry entry, String projectId) =>
+    entry.type == EntryType.expense && entry.projectId == projectId;
+
 /// 결제 수단별 지출 몫을 금액이 큰 순서로 냅니다. 수입·이체는 세지 않습니다.
 ///
 /// [assets]에 없는 자산(완전히 지운 자산)의 지출은 몫으로 보여 줄 수 없으므로 비율의
@@ -111,15 +119,8 @@ List<AssetShare> assetShares(
 }
 
 /// [assetId] 자산으로 결제한 지출의 합입니다. 이체로 빠져나간 돈은 세지 않습니다.
-int assetSpent(Iterable<LedgerEntry> entries, String assetId) {
-  var spent = 0;
-  for (final entry in entries) {
-    if (entry.assetId == assetId && entry.type == EntryType.expense) {
-      spent += entry.amount;
-    }
-  }
-  return spent;
-}
+int assetSpent(Iterable<LedgerEntry> entries, String assetId) =>
+    totalsOf(entries.where((entry) => isInAssetShare(entry, assetId))).expense;
 
 /// [assetId] 자산을 쓴 거래가 있는지 여부. 받는 쪽으로 쓴 이체도 셉니다.
 bool assetInUse(Iterable<LedgerEntry> entries, String assetId) => entries.any(
@@ -141,15 +142,19 @@ bool canChangeKind(
     !assetInUse(entries, asset.id);
 
 /// 프로젝트에 묶인 지출의 합입니다. 기간과 상관없이 전체를 셉니다.
-int projectSpent(Iterable<LedgerEntry> entries, String projectId) {
-  var spent = 0;
-  for (final entry in entries) {
-    if (entry.projectId == projectId && entry.type == EntryType.expense) {
-      spent += entry.amount;
-    }
-  }
-  return spent;
-}
+int projectSpent(Iterable<LedgerEntry> entries, String projectId) => totalsOf(
+  entries.where((entry) => isInProjectShare(entry, projectId)),
+).expense;
+
+/// 지출이 있는 프로젝트와 그 지출의 합을 [projects]의 순서대로 냅니다.
+Map<Project, int> projectExpenses(
+  Iterable<LedgerEntry> entries,
+  List<Project> projects,
+) => {
+  for (final project in projects)
+    if (projectSpent(entries, project.id) case final spent when spent > 0)
+      project: spent,
+};
 
 /// 프로젝트의 남은 예산을 남은 날 수(오늘과 마지막 날 포함)로 나눈 하루 권장 금액입니다.
 ///
