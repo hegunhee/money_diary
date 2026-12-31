@@ -1,6 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/models/ledger_write.dart';
+import 'package:money_diary/shared/util/plain_value.dart';
 
 /// 백업 저장소 Provider
 final backupRepositoryProvider = Provider<BackupRepository>(
@@ -56,17 +57,8 @@ class BackupRepository {
     return {
       for (final box in data.children)
         ?box.key: {
-          for (final row in box.children) ?row.key: _plain(row.value),
+          for (final row in box.children) ?row.key: plainValue(row.value),
         },
     };
   }
-
-  /// 서버가 돌려준 값을 문자열 키의 맵·목록으로 바꿉니다.
-  static Object? _plain(Object? value) => switch (value) {
-    final Map<dynamic, dynamic> map => {
-      for (final MapEntry(:key, :value) in map.entries) '$key': _plain(value),
-    },
-    final List<dynamic> list => [for (final item in list) _plain(item)],
-    _ => value,
-  };
 }

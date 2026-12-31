@@ -54,7 +54,6 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
     }
     final byId = {for (final entry in book.entries) entry.id: entry};
     var assets = book.assets;
-    var entries = book.entries;
     for (final entry in changed) {
       // 같은 id의 거래(표시만 바뀐 원래 거래, 날짜를 당겨 겹친 회차)는 되돌린 뒤 새 값으로
       // 반영해, 덮어써도 잔액이 거래와 어긋나지 않게 합니다.
@@ -64,12 +63,11 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
       }
       assets = applyEntry(assets, entry);
       byId[entry.id] = entry;
-      entries = _upsert(entries, entry, (e) => e.id);
     }
     await ref
         .read(ledgerRepositoryProvider)
         .saveEntries(changed, assets, isAutomatic: true);
-    return book.copyWith(entries: entries, assets: assets);
+    return book.copyWith(entries: [...byId.values], assets: assets);
   }
 
   /// 앱으로 돌아왔을 때처럼 날짜가 바뀌었을 수 있을 때, 밀린 반복 거래를 등록합니다.
@@ -118,13 +116,17 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
       entry,
       ...siblings,
     ], assets);
-    var entries = book.entries;
-    for (final changed in [entry, ...siblings]) {
-      entries = _upsert(entries, changed, (e) => e.id);
-    }
+    final changed = {
+      for (final other in [entry, ...siblings]) other.id: other,
+    };
     state = AsyncData(
       await _withDueRecurring(
-        book.copyWith(entries: entries, assets: assets),
+        book.copyWith(
+          entries: [
+            for (final other in book.entries) changed[other.id] ?? other,
+          ],
+          assets: assets,
+        ),
       ),
     );
     ref.read(analyticsRepositoryProvider).entrySaved(entry.type, isEdit: true);

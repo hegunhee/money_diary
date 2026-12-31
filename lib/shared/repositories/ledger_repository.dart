@@ -9,6 +9,7 @@ import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/ledger_write.dart';
 import 'package:money_diary/shared/models/project.dart';
+import 'package:money_diary/shared/util/plain_value.dart';
 
 /// 가계부 저장소 Provider. 쓰기는 [ledgerWriteListenerProvider] 로도 알립니다.
 final ledgerRepositoryProvider = Provider<LedgerRepository>(
@@ -48,13 +49,20 @@ class LedgerRepository {
   static const _journal = 'ledger_journal';
   static const _pending = 'pending';
 
+  /// 줄을 맵으로 담는 상자. 설정을 뺀 모든 상자입니다.
   Future<Box<Map<dynamic, dynamic>>> _box(String name) => Hive.openBox(name);
+
+  Future<Box<Object>> _settingsBox() => Hive.openBox(_settings);
+
+  /// 이름에 맞는 타입으로 상자를 엽니다. 읽거나 지울 때만 씁니다.
+  Future<Box<Object>> _anyBox(String name) =>
+      name == _settings ? _settingsBox() : _box(name);
 
   /// 가계부가 한 번이라도 저장된 적이 있는지 여부. 설정 상자만 비거나 깨져도 거래·자산
   /// 같은 데이터가 남아 있으면 저장된 것으로 봅니다.
   Future<bool> isInitialized() async {
     await _recover();
-    final settings = await Hive.openBox<Object>(_settings);
+    final settings = await _settingsBox();
     return settings.get(_initialized) == true || await _hasData();
   }
 
@@ -70,7 +78,7 @@ class LedgerRepository {
   /// 저장된 가계부 전체를 읽습니다.
   Future<LedgerBook> load() async {
     await _recover();
-    final settings = await Hive.openBox<Object>(_settings);
+    final settings = await _settingsBox();
     List<Map<String, dynamic>> rows(Box<Map<dynamic, dynamic>> box) => [
       for (final row in box.values) Map<String, dynamic>.from(row),
     ];
@@ -115,7 +123,7 @@ class LedgerRepository {
   Future<void> seed(LedgerBook book) async {
     await _recover();
     if (await _hasData()) {
-      await (await Hive.openBox<Object>(_settings)).put(_initialized, true);
+      await (await _settingsBox()).put(_initialized, true);
       return;
     }
     await _commit(
@@ -332,12 +340,10 @@ class LedgerRepository {
     return {
       for (final name in LedgerBoxes.backedUp)
         name: {
-          for (final MapEntry(:key, :value)
-              in (name == _settings
-                      ? (await Hive.openBox<Object>(_settings)).toMap()
-                      : (await _box(name)).toMap())
-                  .entries)
-            '$key': _plain(value),
+          for (final MapEntry(:key, :value) in (await _anyBox(
+            name,
+          )).toMap().entries)
+            '$key': plainValue(value),
         },
     };
   }
@@ -349,11 +355,7 @@ class LedgerRepository {
       delete: {
         for (final name in LedgerBoxes.backedUp)
           name: [
-            for (final key
-                in name == _settings
-                    ? (await Hive.openBox<Object>(_settings)).keys
-                    : (await _box(name)).keys)
-              '$key',
+            for (final key in (await _anyBox(name)).keys) '$key',
           ],
       },
       put: {
@@ -364,15 +366,6 @@ class LedgerRepository {
       unstamped: LedgerBoxes.backedUp,
     );
   }
-
-  /// Hive 가 돌려준 값을 서버에 올릴 수 있는 문자열 키의 맵·목록으로 바꿉니다.
-  static Object? _plain(Object? value) => switch (value) {
-    final Map<dynamic, dynamic> map => {
-      for (final MapEntry(:key, :value) in map.entries) '$key': _plain(value),
-    },
-    final List<dynamic> list => [for (final item in list) _plain(item)],
-    _ => value,
-  };
 
   /// 반영하다 멈춘 기록이 남아 있으면 마저 반영합니다.
   Future<void> _recover() async {
@@ -392,18 +385,13 @@ class LedgerRepository {
   Future<void> applyWrite(Map<dynamic, dynamic> write) async {
     final deletes = write['delete'] as Map<dynamic, dynamic>? ?? const {};
     for (final MapEntry(:key, :value) in deletes.entries) {
-      final keys = value as List<dynamic>;
-      if (key == _settings) {
-        await (await Hive.openBox<Object>(_settings)).deleteAll(keys);
-      } else {
-        await (await _box(key as String)).deleteAll(keys);
-      }
+      await (await _anyBox(key as String)).deleteAll(value as List<dynamic>);
     }
     final puts = write['put'] as Map<dynamic, dynamic>? ?? const {};
     for (final MapEntry(:key, :value) in puts.entries) {
       final rows = value as Map<dynamic, dynamic>;
       if (key == _settings) {
-        await (await Hive.openBox<Object>(_settings)).putAll({
+        await (await _settingsBox()).putAll({
           for (final row in rows.entries) row.key: row.value as Object,
         });
       } else {
