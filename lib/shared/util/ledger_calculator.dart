@@ -1,4 +1,5 @@
 import 'package:money_diary/shared/models/asset_account.dart';
+import 'package:money_diary/shared/models/entry_delete_choice.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/models/ledger_summary.dart';
@@ -219,10 +220,78 @@ String _occurrenceId(String seriesId, LedgerEntry entry, DateTime at) {
   };
 }
 
+/// [entry]가 시리즈의 몇 번째 회차인지 냅니다. 처음 거래가 1입니다.
+///
+/// 이 회차만 지운 회차([skipped])도 셉니다. 12회짜리 적금에서 한 달을 지워도 끝나는 달이
+/// 밀리지 않습니다.
+int occurrenceNumber(
+  Iterable<LedgerEntry> entries,
+  LedgerEntry entry, {
+  Set<String> skipped = const {},
+}) {
+  final series = recurringSeriesId(entry.id);
+  // 회차 id 의 꼬리는 날짜라, 같은 시리즈 안에서는 id 순서가 곧 회차 순서입니다.
+  return 1 +
+      {
+        for (final other in entries) other.id,
+        ...skipped,
+      }.where((id) {
+        return recurringSeriesId(id) == series && id.compareTo(entry.id) < 0;
+      }).length;
+}
+
+/// [source] 다음에 올 회차를 반복이 끝날 때까지 차례로 냅니다. [skipped]에 든 회차는 빼되
+/// 횟수에는 셉니다. 끝이 없는 반복이면 끝없이 이어지므로 받는 쪽에서 멈춥니다.
+Iterable<LedgerEntry> _occurrencesAfter(
+  LedgerEntry source,
+  Iterable<LedgerEntry> entries,
+  Set<String> skipped,
+) sync* {
+  final series = recurringSeriesId(source.id);
+  final count = source.recurrenceCount;
+  final endDate = source.recurrenceEndDate;
+  var number = count == null
+      ? 0
+      : occurrenceNumber(entries, source, skipped: skipped);
+  var current = source;
+  while (count == null || number < count) {
+    final next = _nextOf(current);
+    if (endDate != null &&
+        DateTime(next.year, next.month, next.day).isAfter(endDate)) {
+      return;
+    }
+    number++;
+    current = current.asNextOccurrence(
+      id: _occurrenceId(series, current, next),
+      occurredAt: next,
+    );
+    if (!skipped.contains(current.id)) {
+      yield current;
+    }
+  }
+}
+
+/// [source] 다음에 등록될 회차. 반복이 끝나 더 등록하지 않으면 null입니다.
+LedgerEntry? nextOccurrence(
+  Iterable<LedgerEntry> entries,
+  LedgerEntry source, {
+  Set<String> skipped = const {},
+}) => _occurrencesAfter(source, entries, skipped).firstOrNull;
+
+/// [source] 뒤로 마지막에 등록될 회차. 끝이 없거나 더 등록하지 않으면 null입니다.
+LedgerEntry? lastOccurrence(
+  Iterable<LedgerEntry> entries,
+  LedgerEntry source, {
+  Set<String> skipped = const {},
+}) => source.recurrenceCount == null && source.recurrenceEndDate == null
+    ? null
+    : _occurrencesAfter(source, entries, skipped).lastOrNull;
+
 /// 반복으로 지금까지 등록됐어야 할 거래를 만듭니다.
 ///
 /// 돌려주는 목록에는 새로 만든 거래와, 다음 거래를 만들었다고 표시한 원래 거래가 함께
 /// 들어 있습니다. 앱을 오래 열지 않아 여러 번을 건너뛰었으면 그 사이를 모두 만듭니다.
+/// 정한 횟수나 종료일을 넘는 회차는 만들지 않습니다.
 /// [skipped]에 든 회차는 만들지 않고 건너뛰며, 건너뛴 회차가 마지막이면 앞의 거래가 다음
 /// 거래를 만들 차례로 남습니다. 만들 것이 없으면 빈 목록입니다.
 List<LedgerEntry> dueRecurringEntries(
@@ -235,22 +304,11 @@ List<LedgerEntry> dueRecurringEntries(
     if (!source.isRecurring || source.recurrenceHandled) {
       continue;
     }
-    final seriesId = recurringSeriesId(source.id);
-    final created = <LedgerEntry>[];
-    var current = source;
-    while (true) {
-      final next = _nextOf(current);
-      if (next.isAfter(now)) {
-        break;
-      }
-      current = current.asNextOccurrence(
-        id: _occurrenceId(seriesId, current, next),
-        occurredAt: next,
-      );
-      if (!skipped.contains(current.id)) {
-        created.add(current);
-      }
-    }
+    final created = _occurrencesAfter(
+      source,
+      entries,
+      skipped,
+    ).takeWhile((next) => !next.occurredAt.isAfter(now)).toList();
     if (created.isEmpty) {
       continue;
     }
@@ -265,12 +323,50 @@ List<LedgerEntry> dueRecurringEntries(
   return changed;
 }
 
-/// [entry]가 다음 거래를 만들 차례인 반복 회차이고, 지워도 반복을 넘겨받을 앞선 회차가
-/// 있는지 여부. 이때만 이 회차만 지우고 반복을 이어 갈 수 있습니다.
-bool canSkipOccurrence(Iterable<LedgerEntry> entries, LedgerEntry entry) =>
+/// [entry]와 같은 반복 시리즈의 거래. [entry]도 들어 있습니다.
+List<LedgerEntry> seriesEntries(
+  Iterable<LedgerEntry> entries,
+  LedgerEntry entry,
+) {
+  final series = recurringSeriesId(entry.id);
+  return [
+    for (final other in entries)
+      if (recurringSeriesId(other.id) == series) other,
+  ];
+}
+
+/// [entry]의 시리즈에서 다음 거래를 만들 차례인 회차. 멈춘 반복이면 null입니다.
+LedgerEntry? pendingOccurrence(
+  Iterable<LedgerEntry> entries,
+  LedgerEntry entry,
+) => seriesEntries(
+  entries,
+  entry,
+).where((other) => other.isRecurring && !other.recurrenceHandled).firstOrNull;
+
+/// [entry]를 [choice]로 지울 때 함께 지워지는 거래. [entry]도 들어 있습니다.
+List<LedgerEntry> entriesToDelete(
+  Iterable<LedgerEntry> entries,
+  LedgerEntry entry,
+  EntryDeleteChoice choice,
+) => [
+  for (final other in seriesEntries(entries, entry))
+    if (other.id == entry.id ||
+        switch (choice) {
+          EntryDeleteChoice.onlyThis => false,
+          EntryDeleteChoice.thisAndFollowing => !other.occurredAt.isBefore(
+            entry.occurredAt,
+          ),
+          EntryDeleteChoice.wholeSeries => true,
+        })
+      other,
+];
+
+/// [entry]만 지워도 반복이 이어지는지 여부. 다음 거래를 이미 만들었거나, 차례를 넘겨받을
+/// 앞선 회차가 있을 때입니다.
+bool keepsRecurringWithout(Iterable<LedgerEntry> entries, LedgerEntry entry) =>
     entry.isRecurring &&
-    !entry.recurrenceHandled &&
-    previousOccurrence(entries, entry) != null;
+    (entry.recurrenceHandled || previousOccurrence(entries, entry) != null);
 
 /// 같은 반복 시리즈에서 [entry]보다 앞선 회차 가운데 가장 늦은 것. 없으면 null입니다.
 ///
@@ -298,8 +394,8 @@ LedgerEntry? previousOccurrence(
 ///
 /// 저장하지 않고 [now] 이후 이번 달 안에 올 거래를 미리 만들어 냅니다. 매주 반복은 남은
 /// 주마다 한 건씩 들어갑니다. 매일 반복은 건수만 늘리므로 넣지 않습니다. id 는 원래
-/// 거래의 id 를 그대로 둡니다. [skipped]에 든 회차는 넣지 않습니다. 날짜가 지나 이미 등록된 거래는 [dueRecurringEntries]가
-/// 만들었으므로 넣지 않습니다.
+/// 거래의 id 를 그대로 둡니다. [skipped]에 든 회차와 반복이 끝난 뒤의 회차는 넣지 않습니다.
+/// 날짜가 지나 이미 등록된 거래는 [dueRecurringEntries]가 만들었으므로 넣지 않습니다.
 List<LedgerEntry> upcomingRecurringEntries(
   Iterable<LedgerEntry> entries,
   DateTime now, {
@@ -313,16 +409,15 @@ List<LedgerEntry> upcomingRecurringEntries(
         source.recurrenceInterval == RecurrenceInterval.daily) {
       continue;
     }
-    var current = source;
-    var next = _nextOf(current);
-    while (next.isBefore(nextMonth)) {
-      final id = _occurrenceId(recurringSeriesId(source.id), current, next);
-      if (next.isAfter(now) && !skipped.contains(id)) {
-        upcoming.add(source.asNextOccurrence(id: source.id, occurredAt: next));
-      }
-      current = current.asNextOccurrence(id: source.id, occurredAt: next);
-      next = _nextOf(current);
-    }
+    upcoming.addAll([
+      for (final next in _occurrencesAfter(
+        source,
+        entries,
+        skipped,
+      ).takeWhile((next) => next.occurredAt.isBefore(nextMonth)))
+        if (next.occurredAt.isAfter(now))
+          next.asNextOccurrence(id: source.id, occurredAt: next.occurredAt),
+    ]);
   }
   return upcoming..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
 }

@@ -9,14 +9,15 @@ import 'package:money_diary/core/themes/app_colors.dart';
 import 'package:money_diary/core/themes/app_spacing.dart';
 import 'package:money_diary/core/themes/app_typography.dart';
 import 'package:money_diary/features/entry/models/entry_form_error.dart';
+import 'package:money_diary/features/entry/models/recurrence_end_type.dart';
 import 'package:money_diary/features/entry/widgets/amount_input_card.dart';
 import 'package:money_diary/features/entry/widgets/asset_picker_tile.dart';
 import 'package:money_diary/features/entry/widgets/category_add_sheet.dart';
 import 'package:money_diary/features/entry/widgets/entry_section_card.dart';
 import 'package:money_diary/features/entry/widgets/entry_type_segment.dart';
+import 'package:money_diary/features/entry/widgets/recurrence_end_picker.dart';
 import 'package:money_diary/shared/controllers/ledger_controller.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
-import 'package:money_diary/shared/models/entry_delete_choice.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
 import 'package:money_diary/shared/util/entry_form.dart';
@@ -105,6 +106,19 @@ class EntryScreen extends HookConsumerWidget {
           ? editing.recurrenceInterval
           : null,
     );
+    final endType = useState(
+      editing?.recurrenceCount != null
+          ? RecurrenceEndType.count
+          : editing?.recurrenceEndDate != null
+          ? RecurrenceEndType.date
+          : RecurrenceEndType.never,
+    );
+    // 가장 흔한 1년짜리 적금에 맞춰 12회로 시작합니다.
+    final endCount = useTextEditingController(
+      text: '${editing?.recurrenceCount ?? 12}',
+    );
+    useListenable(endCount);
+    final endDate = useState(editing?.recurrenceEndDate);
     final errors = useState(const <EntryFormError>{});
     final saving = useState(false);
     final saveFailed = useState(false);
@@ -164,6 +178,48 @@ class EntryScreen extends HookConsumerWidget {
 
     final today = ref.watch(todayProvider);
     final recurringDay = recurringDayFor(occurredAt.value, editing: editing);
+    final recurrenceCount =
+        interval.value != null && endType.value == RecurrenceEndType.count
+        ? int.tryParse(endCount.text) ?? 0
+        : null;
+    final recurrenceEndDate =
+        interval.value != null && endType.value == RecurrenceEndType.date
+        ? endDate.value
+        : null;
+    // 다음 등록일과 마지막 등록일은 지금 고른 값으로 미리 셈합니다.
+    final preview = LedgerEntry(
+      id: editing?.id ?? '',
+      type: type.value,
+      amount: 0,
+      title: '',
+      occurredAt: occurredAt.value,
+      assetId: '',
+      isRecurring: true,
+      recurringDay: recurringDay,
+      recurrenceInterval: interval.value ?? RecurrenceInterval.monthly,
+      recurrenceCount: recurrenceCount,
+      recurrenceEndDate: recurrenceEndDate,
+    );
+    final isHandled = editing?.recurrenceHandled ?? false;
+    final pending = isHandled
+        ? pendingOccurrence(book.entries, editing!)?.withRecurrenceEndOf(
+            preview,
+          )
+        : preview;
+    final next = pending == null
+        ? null
+        : nextOccurrence(
+            book.entries,
+            pending,
+            skipped: book.skippedOccurrences,
+          );
+    final last = pending == null
+        ? null
+        : lastOccurrence(
+            book.entries,
+            pending,
+            skipped: book.skippedOccurrences,
+          );
     final projects = taggableProjects(book, selectedId: projectId.value);
 
     void moveDay(int daysAgo) {
@@ -201,6 +257,24 @@ class EntryScreen extends HookConsumerWidget {
       );
     }
 
+    Future<void> pickEndDate() async {
+      final at = occurredAt.value;
+      final first = DateTime(at.year, at.month, at.day);
+      final current = endDate.value;
+      final date = await showDatePicker(
+        context: context,
+        initialDate: current == null || current.isBefore(first)
+            ? DateTime(at.year + 1, at.month, at.day)
+            : current,
+        firstDate: first,
+        lastDate: DateTime(at.year + 20, 12, 31),
+      );
+      if (date != null) {
+        endDate.value = date;
+        endType.value = RecurrenceEndType.date;
+      }
+    }
+
     Future<void> save({required bool keepAdding}) async {
       if (saving.value) {
         return;
@@ -210,6 +284,9 @@ class EntryScreen extends HookConsumerWidget {
         amount: parseWon(amount.text),
         assetId: asset?.id,
         toAssetId: toAsset?.id,
+        occurredAt: occurredAt.value,
+        recurrenceCount: recurrenceCount,
+        recurrenceEndDate: recurrenceEndDate,
       );
       errors.value = found;
       if (found.isNotEmpty) {
@@ -229,6 +306,8 @@ class EntryScreen extends HookConsumerWidget {
         interval: interval.value,
         editing: editing,
         copyFrom: copyFrom,
+        recurrenceCount: recurrenceCount,
+        recurrenceEndDate: recurrenceEndDate,
       );
       saving.value = true;
       saveFailed.value = false;
@@ -275,10 +354,7 @@ class EntryScreen extends HookConsumerWidget {
       try {
         await ref
             .read(ledgerProvider.notifier)
-            .deleteEntry(
-              editing,
-              keepRecurring: choice == EntryDeleteChoice.skipOccurrence,
-            );
+            .deleteEntry(editing, choice: choice);
         unawaited(HapticFeedback.mediumImpact());
         if (context.mounted) {
           Navigator.of(context).pop();
@@ -427,22 +503,57 @@ class EntryScreen extends HookConsumerWidget {
                         ),
                     ],
                   ),
-                  if (interval.value case final selected?) ...[
+                  if (interval.value != null) ...[
+                    // 이미 멈춘 반복은 끝을 바꿔도 이어지지 않으므로 고르지 않게 합니다.
+                    if (pending != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      RecurrenceEndPicker(
+                        type: endType.value,
+                        count: endCount,
+                        endDate: endDate.value,
+                        number: editing == null
+                            ? null
+                            : occurrenceNumber(
+                                book.entries,
+                                editing,
+                                skipped: book.skippedOccurrences,
+                              ),
+                        onTypeChanged: (value) =>
+                            value == RecurrenceEndType.date &&
+                                endDate.value == null
+                            ? pickEndDate()
+                            : endType.value = value,
+                        onPickDate: pickEndDate,
+                        errorText:
+                            errors.value.contains(
+                              EntryFormError.recurrenceCount,
+                            )
+                            ? 'entry.error.recurrence_count'.tr()
+                            : errors.value.contains(
+                                EntryFormError.recurrenceEndDate,
+                              )
+                            ? 'entry.error.recurrence_end_date'.tr()
+                            : null,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      editing?.recurrenceHandled ?? false
-                          ? 'entry.recurring_handled'.tr()
-                          : 'entry.recurring_next'.tr(
-                              args: [
-                                dottedDateLabel(
-                                  nextRecurringDate(
-                                    occurredAt.value,
-                                    selected,
-                                    recurringDay,
-                                  ),
-                                ),
-                              ],
-                            ),
+                      [
+                        if (pending == null)
+                          'entry.recurring_stopped'.tr()
+                        else if (next == null)
+                          'entry.recurring_last'.tr()
+                        else if (isHandled)
+                          'entry.recurring_handled'.tr()
+                        else
+                          'entry.recurring_next'.tr(
+                            args: [dottedDateLabel(next.occurredAt)],
+                          ),
+                        if (last != null)
+                          'entry.recurring_until'.tr(
+                            args: [dottedDateLabel(last.occurredAt)],
+                          ),
+                      ].join('\n'),
                       style: AppTypography.bodySm.copyWith(
                         color: colors.textSecondary,
                       ),

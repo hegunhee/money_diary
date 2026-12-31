@@ -50,17 +50,17 @@ class FakeLedgerRepository implements LedgerRepository {
     saved.addAll(entries);
   }
 
-  /// [deleteEntry]로 지워진 거래 id
+  /// [deleteEntries]로 지워진 거래 id
   final List<String> deleted = [];
 
   @override
-  Future<void> deleteEntry(
-    String id,
+  Future<void> deleteEntries(
+    List<String> ids,
     List<AssetAccount> assets, {
     List<LedgerEntry> changed = const [],
     Set<String>? skippedOccurrences,
   }) async {
-    deleted.add(id);
+    deleted.addAll(ids);
     saved.addAll(changed);
   }
 

@@ -138,7 +138,7 @@ void main() {
     expect(find.text('kakao ${1500000 + 18200 - 20000}'), findsOneWidget);
   });
 
-  testWidgets('다음 차례인 반복 회차를 지우면 이 회차만 지울지 반복도 멈출지 고르게 한다', (tester) async {
+  testWidgets('반복 회차를 지우면 이 회차만 · 이후 모두 · 전체 가운데 고르게 한다', (tester) async {
     tester.view.physicalSize = const Size(430, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -165,13 +165,54 @@ void main() {
 
     await tester.tap(find.text('삭제'));
     await tester.pumpAndSettle();
-    expect(find.text('삭제하고 반복 멈추기'), findsOneWidget);
+    expect(find.text('이 회차부터 이후 모두 삭제'), findsOneWidget);
+    expect(find.text('전체 삭제'), findsOneWidget);
     await tester.tap(find.text('이 회차만 삭제'));
     await tester.pumpAndSettle();
 
     expect(repository.deleted, ['rent-r202603']);
     expect(repository.saved.single.id, 'rent');
     expect(repository.saved.single.recurrenceHandled, isFalse);
+  });
+
+  testWidgets('반복에 횟수를 정해 저장하고, 고칠 때 계속으로 되돌릴 수 있다', (tester) async {
+    tester.view.physicalSize = const Size(393, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final first = await pumpApp(tester, const EntryScreen());
+
+    await tester.enterText(find.byType(TextField).first, '300000');
+    await tester.tap(find.text('매달'));
+    await tester.pump();
+    await tester.tap(find.text('횟수'));
+    await tester.pump();
+    final count = find.byKey(const ValueKey('recurrence_count'));
+    await tester.enterText(count, '0');
+    await tester.pump();
+    await tester.tap(find.text('저장하기'));
+    await tester.pump();
+    expect(find.text('반복 횟수를 1회 이상으로 적어 주세요.'), findsOneWidget);
+    await tester.enterText(count, '12');
+    await tester.pump();
+    // 2026년 3월 18일부터 12번째 달
+    expect(find.textContaining('마지막 등록일 2027.02.18'), findsOneWidget);
+    await tester.tap(find.text('저장하기'));
+    await tester.pumpAndSettle();
+    final saved = first.saved.single;
+    expect(saved.recurrenceCount, 12);
+
+    await tester.pumpWidget(const SizedBox());
+    final second = await pumpApp(
+      tester,
+      EntryScreen(entry: saved),
+      book: buildSampleLedger(designToday).copyWith(entries: [saved]),
+    );
+    await tester.tap(find.text('계속'));
+    await tester.pump();
+    await tester.tap(find.text('저장하기'));
+    await tester.pumpAndSettle();
+    expect(second.saved.single.isRecurring, isTrue);
+    expect(second.saved.single.recurrenceCount, isNull);
   });
 
   testWidgets('복제해서 저장하면 내용은 같고 오늘 날짜의 반복 없는 새 거래가 된다', (tester) async {

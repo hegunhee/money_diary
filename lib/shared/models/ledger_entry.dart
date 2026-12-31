@@ -42,6 +42,8 @@ class LedgerEntry {
     this.recurringDay,
     this.recurrenceInterval = RecurrenceInterval.monthly,
     this.recurrenceHandled = false,
+    this.recurrenceCount,
+    this.recurrenceEndDate,
   });
 
   factory LedgerEntry.fromJson(Map<String, dynamic> json) => LedgerEntry(
@@ -69,6 +71,11 @@ class LedgerEntry {
         RecurrenceInterval.values.asNameMap()[json['recurrenceInterval']] ??
         RecurrenceInterval.monthly,
     recurrenceHandled: json['recurrenceHandled'] as bool? ?? false,
+    // 끝을 정하기 전에 저장한 반복에는 두 값이 없고, 계속 이어집니다.
+    recurrenceCount: json['recurrenceCount'] as int?,
+    recurrenceEndDate: DateTime.tryParse(
+      json['recurrenceEndDate'] as String? ?? '',
+    ),
   );
 
   final String id;
@@ -113,11 +120,22 @@ class LedgerEntry {
   /// 이 거래의 다음 거래를 이미 만들었는지 여부. 같은 거래를 두 번 만들지 않게 합니다.
   final bool recurrenceHandled;
 
+  /// 처음 거래를 포함해 모두 몇 번 등록하고 끝낼지. null이면 횟수로 끝나지 않습니다.
+  ///
+  /// 끝은 시리즈 전체의 것이라, 같은 시리즈의 회차는 모두 같은 값을 가집니다.
+  final int? recurrenceCount;
+
+  /// 이 날까지만 등록하고 끝냅니다(이 날 포함). null이면 날짜로 끝나지 않습니다.
+  final DateTime? recurrenceEndDate;
+
   /// 프로젝트 태그를 뗀 거래
   LedgerEntry withoutProject() => _copy(keepProject: false);
 
   /// 반복을 끈 거래. 다음 거래를 더 만들지 않습니다.
   LedgerEntry withoutRecurrence() => _copy(isRecurring: false);
+
+  /// 반복이 끝나는 때를 [other]와 같게 맞춘 거래
+  LedgerEntry withRecurrenceEndOf(LedgerEntry other) => _copy(endOf: other);
 
   /// 다음 거래를 만들 차례로 되돌린 거래
   LedgerEntry asRecurrencePending() => _copy(recurrenceHandled: false);
@@ -137,6 +155,7 @@ class LedgerEntry {
     bool? recurrenceHandled,
     bool? isRecurring,
     bool keepProject = true,
+    LedgerEntry? endOf,
   }) => LedgerEntry(
     id: id ?? this.id,
     type: type,
@@ -153,6 +172,8 @@ class LedgerEntry {
     recurringDay: recurringDay,
     recurrenceInterval: recurrenceInterval,
     recurrenceHandled: recurrenceHandled ?? this.recurrenceHandled,
+    recurrenceCount: (endOf ?? this).recurrenceCount,
+    recurrenceEndDate: (endOf ?? this).recurrenceEndDate,
   );
 
   Map<String, dynamic> toJson() => {
@@ -172,5 +193,8 @@ class LedgerEntry {
     'recurringDay': recurringDay,
     'recurrenceInterval': recurrenceInterval.name,
     'recurrenceHandled': recurrenceHandled,
+    // 없을 때는 칸을 만들지 않아, 예전에 저장한 줄이 고친 것으로 보이지 않게 합니다.
+    'recurrenceCount': ?recurrenceCount,
+    'recurrenceEndDate': ?recurrenceEndDate?.toIso8601String(),
   };
 }

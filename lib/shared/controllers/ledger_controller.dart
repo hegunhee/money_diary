@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money_diary/shared/controllers/today_controller.dart';
 import 'package:money_diary/shared/models/asset_account.dart';
 import 'package:money_diary/shared/models/asset_category.dart';
+import 'package:money_diary/shared/models/entry_delete_choice.dart';
 import 'package:money_diary/shared/models/ledger_book.dart';
 import 'package:money_diary/shared/models/ledger_category.dart';
 import 'package:money_diary/shared/models/ledger_entry.dart';
@@ -94,27 +95,31 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
   /// 거래를 고칩니다. 예전 값으로 반영했던 잔액을 되돌린 뒤 새 값으로 다시 반영합니다.
   ///
   /// 반복 거래의 반복을 끄면, 어느 회차에서 껐든 같은 시리즈에서 다음 거래를 만들 차례인
-  /// 회차의 반복도 함께 꺼 시리즈 전체를 멈춥니다.
+  /// 회차의 반복도 함께 꺼 시리즈 전체를 멈춥니다. 반복이 끝나는 때를 바꾸면 시리즈의 모든
+  /// 회차에 같은 때를 적습니다.
   Future<void> updateEntry(LedgerEntry entry) => _serialized(() async {
     final book = await future;
     final old = book.entries.firstWhere((other) => other.id == entry.id);
     final assets = applyEntry(revertEntry(book.assets, old), entry);
-    final series = recurringSeriesId(entry.id);
-    final stopped = [
-      if (old.isRecurring && !entry.isRecurring)
-        for (final other in book.entries)
-          if (other.id != entry.id &&
-              other.isRecurring &&
-              !other.recurrenceHandled &&
-              recurringSeriesId(other.id) == series)
+    final endChanged =
+        old.recurrenceCount != entry.recurrenceCount ||
+        old.recurrenceEndDate != entry.recurrenceEndDate;
+    final siblings = [
+      for (final other in seriesEntries(book.entries, entry))
+        if (other.id != entry.id && other.isRecurring)
+          if (entry.isRecurring && endChanged)
+            other.withRecurrenceEndOf(entry)
+          else if (old.isRecurring &&
+              !entry.isRecurring &&
+              !other.recurrenceHandled)
             other.withoutRecurrence(),
     ];
     await ref.read(ledgerRepositoryProvider).saveEntries([
       entry,
-      ...stopped,
+      ...siblings,
     ], assets);
     var entries = book.entries;
-    for (final changed in [entry, ...stopped]) {
+    for (final changed in [entry, ...siblings]) {
       entries = _upsert(entries, changed, (e) => e.id);
     }
     state = AsyncData(
@@ -125,40 +130,62 @@ class LedgerController extends AsyncNotifier<LedgerBook> {
     ref.read(analyticsRepositoryProvider).entrySaved(entry.type, isEdit: true);
   });
 
-  /// 거래를 지우고 잔액을 되돌립니다.
+  /// 거래를 지우고, 지운 거래만큼 잔액을 되돌립니다. 반복 회차면 [choice]로 범위를 고릅니다.
   ///
-  /// 다음 거래를 만들 차례인 반복 회차를 지우면 반복도 멈춥니다. [keepRecurring]이 true면
-  /// 이 회차만 다시 만들지 않게 남기고, 앞선 회차에 차례를 넘겨 반복을 이어 갑니다.
-  Future<void> deleteEntry(LedgerEntry entry, {bool keepRecurring = false}) =>
-      _serialized(() async {
-        final book = await future;
-        final assets = revertEntry(book.assets, entry);
-        final handover = keepRecurring && canSkipOccurrence(book.entries, entry)
-            ? previousOccurrence(book.entries, entry)!.asRecurrencePending()
-            : null;
-        final skipped = handover == null
-            ? null
-            : {...book.skippedOccurrences, entry.id};
-        await ref
-            .read(ledgerRepositoryProvider)
-            .deleteEntry(
-              entry.id,
-              assets,
-              changed: [?handover],
-              skippedOccurrences: skipped,
-            );
-        state = AsyncData(
-          book.copyWith(
-            entries: [
-              for (final other in book.entries)
-                if (other.id != entry.id)
-                  other.id == handover?.id ? handover! : other,
-            ],
-            assets: assets,
-            skippedOccurrences: skipped,
-          ),
+  /// 이 회차만 지우면 다시 만들지 않게 남기고, 다음 거래를 만들 차례였으면 앞선 회차에
+  /// 차례를 넘겨 반복을 이어 갑니다. 넘겨받을 회차가 없으면 반복도 끝납니다.
+  Future<void> deleteEntry(
+    LedgerEntry entry, {
+    EntryDeleteChoice choice = EntryDeleteChoice.onlyThis,
+  }) => _serialized(() async {
+    final book = await future;
+    // 화면을 연 뒤에 다음 회차가 등록됐을 수 있어, 지금 저장된 값으로 봅니다.
+    final target = book.entries
+        .where((other) => other.id == entry.id)
+        .firstOrNull;
+    if (target == null) {
+      return;
+    }
+    final removed = entriesToDelete(book.entries, target, choice);
+    final removedIds = {for (final other in removed) other.id};
+    final assets = removed.fold(book.assets, revertEntry);
+    final keepsRecurring =
+        choice == EntryDeleteChoice.onlyThis &&
+        keepsRecurringWithout(book.entries, target);
+    final changed = {
+      if (keepsRecurring && !target.recurrenceHandled)
+        for (final previous in [previousOccurrence(book.entries, target)!])
+          previous.id: previous.asRecurrencePending(),
+      // 날짜를 앞으로 옮긴 회차가 남아 차례를 쥐고 있어도 반복이 끝나게 합니다.
+      if (choice == EntryDeleteChoice.thisAndFollowing)
+        for (final other in seriesEntries(book.entries, target))
+          if (!removedIds.contains(other.id) &&
+              other.isRecurring &&
+              !other.recurrenceHandled)
+            other.id: other.withoutRecurrence(),
+    };
+    final skipped = keepsRecurring
+        ? {...book.skippedOccurrences, entry.id}
+        : null;
+    await ref
+        .read(ledgerRepositoryProvider)
+        .deleteEntries(
+          [...removedIds],
+          assets,
+          changed: [...changed.values],
+          skippedOccurrences: skipped,
         );
-      });
+    state = AsyncData(
+      book.copyWith(
+        entries: [
+          for (final other in book.entries)
+            if (!removedIds.contains(other.id)) changed[other.id] ?? other,
+        ],
+        assets: assets,
+        skippedOccurrences: skipped,
+      ),
+    );
+  });
 
   /// 자산을 더하거나 고칩니다.
   ///

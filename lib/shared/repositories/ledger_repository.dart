@@ -156,18 +156,18 @@ class LedgerRepository {
     unstamped: [_assets, if (isAutomatic) _entries],
   );
 
-  /// 거래 한 건을 지우고, 잔액을 되돌린 자산을 함께 저장합니다.
+  /// 거래들을 지우고, 잔액을 되돌린 자산을 함께 저장합니다.
   ///
-  /// 반복 거래의 한 회차만 지울 때는 반복을 이어 갈 거래([changed])와 다시 만들지 않을
+  /// 반복 회차를 지울 때는 차례를 넘겨받거나 반복을 멈춘 거래([changed])와 다시 만들지 않을
   /// 회차 id 전체([skippedOccurrences])도 함께 저장합니다.
-  Future<void> deleteEntry(
-    String id,
+  Future<void> deleteEntries(
+    List<String> ids,
     List<AssetAccount> assets, {
     List<LedgerEntry> changed = const [],
     Set<String>? skippedOccurrences,
   }) => _commit(
     delete: {
-      _entries: [id],
+      _entries: ids,
     },
     put: {
       _entries: {for (final entry in changed) entry.id: entry.toJson()},

@@ -54,6 +54,7 @@ int recurringDayFor(DateTime occurredAt, {LedgerEntry? editing}) =>
 ///
 /// 이름을 비우면 이체는 「보내는 자산 → 받는 자산」, 그 밖에는 [categoryLabel]을 이름으로
 /// 씁니다. 이체에는 카테고리와 프로젝트를 붙이지 않습니다.
+/// 반복하지 않으면([interval]이 null) 반복이 끝나는 때도 남기지 않습니다.
 LedgerEntry composeEntry({
   required EntryType type,
   required int amount,
@@ -66,6 +67,8 @@ LedgerEntry composeEntry({
   LedgerCategory? category,
   String? projectId,
   RecurrenceInterval? interval,
+  int? recurrenceCount,
+  DateTime? recurrenceEndDate,
   LedgerEntry? editing,
   LedgerEntry? copyFrom,
 }) {
@@ -99,5 +102,7 @@ LedgerEntry composeEntry({
     recurrenceInterval: interval ?? RecurrenceInterval.monthly,
     recurrenceHandled:
         interval != null && (editing?.recurrenceHandled ?? false),
+    recurrenceCount: interval == null ? null : recurrenceCount,
+    recurrenceEndDate: interval == null ? null : recurrenceEndDate,
   );
 }

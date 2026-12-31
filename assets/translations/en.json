@@ -65,9 +65,16 @@
     "recurring_badge": "Recurring",
     "asset_move": "Transfer",
     "delete_confirm": "Delete '{title}' {amount}? Account balances will be restored too.",
-    "delete_recurring_hint": "This occurrence schedules the next one. Delete only this one to keep repeating, or stop the repeat as well.",
-    "delete_recurring_once": "Delete this one only",
-    "delete_recurring_stop": "Delete and stop repeating",
+    "delete_recurring": {
+      "title": "Delete recurring record",
+      "onlyThis": "Delete this one only",
+      "onlyThis_hint": "Other records and the repeat stay as they are.",
+      "thisAndFollowing": "Delete this and all following",
+      "thisAndFollowing_hint": "Deletes {} record(s) and ends the repeat. Earlier ones stay.",
+      "wholeSeries": "Delete all",
+      "wholeSeries_hint": "Deletes all {} record(s), including past ones, and ends the repeat.",
+      "single_hint": "This is the only record in the repeat, so deleting it ends the repeat too."
+    },
     "transfer_count": "({} transfers)"
   },
   "home": {
@@ -143,12 +150,23 @@
       "weekly": "Weekly",
       "monthly": "Monthly"
     },
+    "recurrence_end": {
+      "label": "Repeat until when?",
+      "never": "Forever",
+      "count": "Number of times",
+      "date": "End date",
+      "count_unit": "times (including this one)",
+      "count_unit_at": "times (this is no. {})",
+      "until": "Until {}"
+    },
     "error": {
       "amount": "Enter an amount.",
       "asset": "Choose an account.",
       "to_asset": "Choose the receiving account.",
       "same_asset": "The two accounts are the same.",
-      "save": "Couldn't save. Please try again."
+      "save": "Couldn't save. Please try again.",
+      "recurrence_count": "Enter at least 1 time.",
+      "recurrence_end_date": "The end date can't be before the record's date."
     },
     "asset_empty": "Add an account in Settings first.",
     "title_edit": "Edit record",
@@ -166,6 +184,9 @@
     "transfer_need_asset": "A transfer needs a second account to receive the money. Add an account or card first.",
     "recurring_next": "Next on {} · added automatically",
     "recurring_handled": "The next record has already been added",
+    "recurring_last": "Nothing more to add. The repeat ends here",
+    "recurring_until": "Last one on {}",
+    "recurring_stopped": "This repeat has ended. No more records will be added",
     "copy": "Duplicate as new entry"
   },
   "report": {
