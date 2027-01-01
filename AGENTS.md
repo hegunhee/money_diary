@@ -49,6 +49,8 @@ git ls-files '*.dart' | xargs fvm dart format --output=none --set-exit-if-change
 - `dart format` 은 `flutter pub get` 뒤에, 바꾼 파일만 돌립니다.
 - 푸시하면 CI 네 가지(포맷 · 린트 · 유닛 테스트 · Android 빌드)가 돕니다. 포맷 검사는 고쳐서
   대신 커밋해 주지 않으니 로컬에서 고쳐 다시 푸시합니다. 표는 [CLAUDE.md](CLAUDE.md#ci-githubworkflows).
+- 앱 버전(`pubspec.yaml` 의 `version`)을 올릴 땐 릴리즈 노트 `distribution/whatsnew/whatsnew-ko-KR`(500자 이내)도 갱신합니다.
+  배포 방법은 [README.md](README.md#안드로이드-배포).
 - Flutter 버전을 올릴 땐 `.fvmrc` 와 `.github/workflows/` 네 파일의 `flutter-version` 을 함께 고칩니다.
 
 ## 어디부터 볼까
