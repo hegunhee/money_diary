@@ -39,8 +39,17 @@ fvm flutter build apk               # Android 빌드
 
 ## 안드로이드 배포
 
-- 버전 이름은 `pubspec.yaml` 의 `version` 입니다. 올린 뒤 `git tag v1.0.0 && git push origin v1.0.0` 하면
-  `.github/workflows/play-release.yml` 이 AAB 를 빌드해 Play Console **내부 테스트** 트랙에 올립니다. 빌드 번호는 워크플로가 정합니다.
+- 버전 이름은 `pubspec.yaml` 의 `version` 입니다. 버전을 올릴 때 릴리즈 노트
+  `distribution/whatsnew/whatsnew-ko-KR`(500자 이내)도 함께 갱신합니다.
+- `main` 에 머지한 뒤 `git tag v1.1.0 && git push origin v1.1.0` 하면 `.github/workflows/play-release.yml` 이
+  AAB 를 빌드해 Play **프로덕션** 트랙에 전체 출시로 올립니다. 빌드 번호는 워크플로가 정합니다.
+- 다른 트랙(`internal` · `alpha` · `beta`)에 올리거나 일부 사용자에게만 먼저 낼 때는 태그 대신 수동으로 실행합니다.
+  `userFraction` 을 비우면 전체 출시입니다.
+
+  ```bash
+  gh workflow run play-release.yml --ref main -f track=production -f userFraction=0.1
+  ```
+
 - 서명은 업로드 키로 합니다. 로컬은 `android/key.properties`(커밋하지 않음)가 있으면 그 키를, 없으면 debug 키를 씁니다.
   CI 는 저장소 시크릿 `ANDROID_KEYSTORE_BASE64` · `ANDROID_KEYSTORE_PASSWORD` · `PLAY_SERVICE_ACCOUNT_JSON` 을 씁니다.
 - 구글 로그인은 서명 지문이 Firebase 에 등록돼 있어야 됩니다. 업로드 키와 Play 앱 서명 키의 SHA-1·SHA-256 을

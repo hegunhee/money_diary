@@ -1,4 +1,6 @@
-# v1.2.3 태그를 푸시하면 AAB 를 빌드해 Play Console 내부 테스트 트랙에 올립니다.
+# v1.2.3 태그를 푸시하면 AAB 를 빌드해 Play 프로덕션 트랙에 전체 출시로 올립니다.
+# 다른 트랙에 올리거나 일부 사용자에게만 먼저 낼 때는 수동으로 실행합니다.
+# 릴리즈 노트는 distribution/whatsnew/whatsnew-<언어> 파일을 씁니다(언어마다 500자 이내).
 # 첫 업로드는 Play Console 에서 손으로 한 번 해야 합니다(API 는 처음 올리는 앱을 받지 않습니다).
 name: Play 배포
 
@@ -7,6 +9,21 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      track:
+        description: "올릴 트랙"
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+        default: production
+        required: true
+      userFraction:
+        description: "단계적 출시 비율. 0보다 크고 1보다 작은 수(예: 0.1 = 10%). 비우면 전체 출시"
+        type: string
+        required: false
 
 concurrency:
   group: play-release
@@ -14,7 +31,7 @@ concurrency:
 
 jobs:
   android:
-    name: Play 내부 테스트 트랙 업로드
+    name: Play ${{ inputs.track || 'production' }} 트랙 업로드
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -34,6 +51,7 @@ jobs:
 
       # 버전 이름은 pubspec.yaml 을 따르고, 빌드 번호만 실행 번호로 올립니다.
       # 손으로 올린 첫 번째 빌드(1)와 겹치지 않게 1을 더합니다.
+      # Play 에 이미 올라간 versionCode 보다 커야 합니다. 이 파일의 이름을 바꾸면 실행 번호가 1부터 다시 시작합니다.
       - name: 빌드 번호 결정
         id: version
         run: echo "build_number=$(( ${{ github.run_number }} + 1 ))" >> "$GITHUB_OUTPUT"
@@ -63,5 +81,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: gunhee.money.diary
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          track: internal
-          status: completed
+          tracks: ${{ inputs.track || 'production' }}
+          # 액션은 userFraction 이 있으면 inProgress, 없으면 completed 만 받습니다.
+          status: ${{ inputs.userFraction && 'inProgress' || 'completed' }}
+          userFraction: ${{ inputs.userFraction }}
+          whatsNewDirectory: distribution/whatsnew
